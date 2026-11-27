@@ -1,0 +1,40 @@
+:root {
+  /* Core AMOLED Palette */
+  --bg-pure: #000000;
+  --bg-surface: #0a0a0d;
+  --bg-elevated: #121218;
+  --bg-glass: rgba(12, 12, 16, 0.72);
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-active: rgba(168, 85, 247, 0.55);
+
+  /* Text */
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #52525b;
+
+  /* Neon Accents (from visual reference) */
+  --accent-primary: #a855f7;
+  --accent-violet: #8b5cf6;
+  --accent-magenta: #d946ef;
+  --accent-glow: rgba(168, 85, 247, 0.45);
+  --danger: #ef4444;
+  --success: #22c55e;
+
+  /* Safe Area Insets */
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
+
+  /* Transitions */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-space: 380ms;
+}

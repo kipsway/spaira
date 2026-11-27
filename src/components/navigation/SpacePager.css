@@ -1,0 +1,21 @@
+.space-pager {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--bg-pure);
+  touch-action: pan-x;
+}
+
+.space-pager-track {
+  width: 100%;
+  height: 300dvh;
+  will-change: transform;
+}
+
+.space-pager-slide {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+}
