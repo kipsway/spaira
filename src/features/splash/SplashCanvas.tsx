@@ -178,13 +178,14 @@ export function SplashCanvas({ preset, isActive }: SplashCanvasProps) {
           p.vy += (p.baseY - p.y) * 0.05;
 
           if (ptr.active) {
-            const dx = p.x - ptr.x;
-            const dy = p.y - ptr.y;
+            const dx = ptr.x - p.x;
+            const dy = ptr.y - p.y;
             const distSq = dx * dx + dy * dy;
-            if (distSq < 9000 && distSq > 1) {
-              const force = (1 - Math.sqrt(distSq) / 95) * 3.2;
-              p.vx += (dx / Math.sqrt(distSq)) * force;
-              p.vy += (dy / Math.sqrt(distSq)) * force;
+            if (distSq < 18000 && distSq > 4) {
+              const dist = Math.sqrt(distSq);
+              const pull = (1 - dist / 135) * 2.2;
+              p.vx += (dx / dist) * pull;
+              p.vy += (dy / dist) * pull;
             }
           }
 
@@ -220,6 +221,7 @@ export function SplashCanvas({ preset, isActive }: SplashCanvasProps) {
     <canvas
       ref={canvasRef}
       onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId);
         const rect = e.currentTarget.getBoundingClientRect();
         pointerRef.current = {
           x: e.clientX - rect.left,
@@ -228,10 +230,15 @@ export function SplashCanvas({ preset, isActive }: SplashCanvasProps) {
         };
       }}
       onPointerMove={(e) => {
-        if (!pointerRef.current.active) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        pointerRef.current.x = e.clientX - rect.left;
-        pointerRef.current.y = e.clientY - rect.top;
+        pointerRef.current = {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          active: true,
+        };
+      }}
+      onPointerLeave={() => {
+        pointerRef.current.active = false;
       }}
       onPointerUp={() => {
         pointerRef.current.active = false;
@@ -245,6 +252,7 @@ export function SplashCanvas({ preset, isActive }: SplashCanvasProps) {
         width: '100%',
         height: '100%',
         display: 'block',
+        touchAction: 'none',
       }}
     />
   );

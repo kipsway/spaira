@@ -105,12 +105,21 @@ export async function uploadSquarePhotoWebP(
   spaceId: string,
   blob: Blob
 ): Promise<string> {
-  const fileName = `${spaceId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`;
+  return uploadChatMedia(spaceId, blob, 'webp', 'image/webp');
+}
+
+export async function uploadChatMedia(
+  spaceId: string,
+  blob: Blob,
+  ext: string,
+  contentType: string
+): Promise<string> {
+  const fileName = `${spaceId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const { error } = await supabase.storage
     .from('spaira-media')
     .upload(fileName, blob, {
-      contentType: 'image/webp',
+      contentType,
       cacheControl: '31536000',
       upsert: false,
     });
@@ -120,11 +129,48 @@ export async function uploadSquarePhotoWebP(
     return data.publicUrl;
   }
 
-  // Fallback to compact WebP Data URL if storage bucket isn't provisioned yet
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onloadend = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Не удалось обработать изображение'));
+    reader.onerror = () => reject(new Error('Не удалось обработать медиафайл'));
     reader.readAsDataURL(blob);
   });
+}
+
+/**
+ * Compresses a gallery image to high-quality WebP while preserving its ORIGINAL aspect ratio
+ * and stripping EXIF metadata.
+ */
+export async function processGalleryImageWebP(file: File): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error('Не удалось прочитать изображение'));
+      i.src = url;
+    });
+
+    const maxDim = 1600;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const w = Math.max(1, Math.round(img.width * scale));
+    const h = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+    ctx.drawImage(img, 0, 0, w, h);
+
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (b) => (b ? resolve(b) : reject(new Error('WebP export failed'))),
+        'image/webp',
+        0.88
+      );
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }

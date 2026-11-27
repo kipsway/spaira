@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, Copy, Plus, Reply, Settings, Trash2, X } from 'lucide-react';
+import { ArrowUp, Camera, Copy, Image as ImageIcon, Plus, Reply, Settings, Trash2, Video, X } from 'lucide-react';
 import { Portal } from '@/components/Portal';
+import { CameraCaptureModal } from '@/features/chat/CameraCaptureModal';
 import { ChatGameCapsule, GameSessionModal } from '@/features/chat/GameSessionModal';
 import { SquarePhotoEditor } from '@/features/chat/SquarePhotoEditor';
 import { SettingsSheet } from '@/features/settings/SettingsSheet';
@@ -14,9 +15,11 @@ import {
   fetchMessages,
   fetchOlderMessages,
   fetchReactionsForMessages,
+  processGalleryImageWebP,
   sendMessage,
   softDeleteMessage,
   toggleReaction,
+  uploadChatMedia,
   uploadSquarePhotoWebP,
   type ReactionRow,
 } from '@/services/chatService';
@@ -127,19 +130,27 @@ export function ChatSpace() {
   const [activeMsgId, setActiveMsgId] = useState<string | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
+
+  // Media states
+  const [mediaSheetOpen, setMediaSheetOpen] = useState(false);
+  const [cameraMode, setCameraMode] = useState<'photo' | 'video' | null>(null);
   const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
-  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [lightboxMedia, setLightboxMedia] = useState<{ url: string; kind: 'image' | 'video' } | null>(
+    null
+  );
   const [lightboxZoom, setLightboxZoom] = useState(1);
+
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [hasMoreOlder, setHasMoreOlder] = useState(true);
   const [activeSession, setActiveSession] = useState<GameSession | null>(null);
   const [gameModalOpen, setGameModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [sending, setSending] = useState(false);
 
   const listRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const typingTimerRef = useRef<number | null>(null);
+  const plusHoldTimerRef = useRef<number | null>(null);
+  const plusTriggeredVideoRef = useRef(false);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const scrollToBottom = () => {
@@ -216,9 +227,18 @@ export function ChatSpace() {
   }, [currentSpace?.id, myMember?.id]);
 
   useEffect(() => {
-    setGestureLocked(Boolean(pendingPhoto || lightboxUrl || gameModalOpen || settingsOpen));
+    setGestureLocked(
+      Boolean(
+        pendingPhoto ||
+          lightboxMedia ||
+          gameModalOpen ||
+          settingsOpen ||
+          mediaSheetOpen ||
+          cameraMode
+      )
+    );
     return () => setGestureLocked(false);
-  }, [pendingPhoto, lightboxUrl, gameModalOpen, settingsOpen, setGestureLocked]);
+  }, [pendingPhoto, lightboxMedia, gameModalOpen, settingsOpen, mediaSheetOpen, cameraMode, setGestureLocked]);
 
   useEffect(() => {
     if (!currentSpace || !isSupabaseConfigured) return;
@@ -288,59 +308,87 @@ export function ChatSpace() {
       .catch(console.error);
   }, [isOnline, currentSpace?.id]);
 
+  // 0ms Optimistic text sending
   const handleSendText = async (e: FormEvent) => {
     e.preventDefault();
-    if (!currentSpace || !myMember || !text.trim() || sending) return;
+    if (!currentSpace || !myMember || !text.trim()) return;
     const clean = text.trim();
+    const replyId = replyTo?.id ?? null;
     setText('');
+    setReplyTo(null);
+
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const optimisticMsg: Message = {
+      id: tempId,
+      space_id: currentSpace.id,
+      sender_id: myMember.id,
+      message_type: 'text',
+      content: isOnline ? clean : `${clean} (ожидает сети)`,
+      media_url: null,
+      payload: isOnline ? {} : { offlinePending: true },
+      reply_to_id: replyId,
+      created_at: new Date().toISOString(),
+      is_deleted: false,
+    };
+
+    setMessages((prev) => [...prev, optimisticMsg]);
+    scrollToBottom();
 
     if (!isOnline) {
-      const clientId = `offline-${Date.now()}`;
       await enqueueOfflineMessage({
-        clientId,
+        clientId: tempId,
         spaceId: currentSpace.id,
         senderId: myMember.id,
         content: clean,
-        replyToId: replyTo?.id ?? null,
-        createdAt: new Date().toISOString(),
+        replyToId: replyId,
+        createdAt: optimisticMsg.created_at,
       });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: clientId,
-          space_id: currentSpace.id,
-          sender_id: myMember.id,
-          message_type: 'text',
-          content: `${clean} (ожидает сети)`,
-          media_url: null,
-          payload: { offlinePending: true },
-          reply_to_id: replyTo?.id ?? null,
-          created_at: new Date().toISOString(),
-          is_deleted: false,
-        },
-      ]);
-      setReplyTo(null);
-      scrollToBottom();
       return;
     }
 
-    setSending(true);
     try {
       const sent = await sendMessage({
         spaceId: currentSpace.id,
         senderId: myMember.id,
         messageType: 'text',
         content: clean,
-        replyToId: replyTo?.id ?? null,
+        replyToId: replyId,
       });
-      setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
-      setReplyTo(null);
-      scrollToBottom();
-    } finally {
-      setSending(false);
+      setMessages((prev) => {
+        const withoutTemp = prev.filter((m) => m.id !== tempId);
+        return withoutTemp.some((m) => m.id === sent.id) ? withoutTemp : [...withoutTemp, sent];
+      });
+    } catch {
+      await enqueueOfflineMessage({
+        clientId: tempId,
+        spaceId: currentSpace.id,
+        senderId: myMember.id,
+        content: clean,
+        replyToId: replyId,
+        createdAt: optimisticMsg.created_at,
+      });
     }
   };
 
+  // Gallery photo -> original aspect ratio
+  const handleGalleryFile = async (file: File) => {
+    if (!currentSpace || !myMember) return;
+    const webpBlob = await processGalleryImageWebP(file);
+    const mediaUrl = await uploadSquarePhotoWebP(currentSpace.id, webpBlob);
+    const sent = await sendMessage({
+      spaceId: currentSpace.id,
+      senderId: myMember.id,
+      messageType: 'photo_square',
+      mediaUrl,
+      replyToId: replyTo?.id ?? null,
+      payload: { mediaKind: 'gallery' },
+    });
+    setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
+    setReplyTo(null);
+    scrollToBottom();
+  };
+
+  // Camera 1:1 photo -> optional edit or direct square 1:1 send
   const handleConfirmPhoto = async (webpBlob: Blob) => {
     if (!currentSpace || !myMember) return;
     const mediaUrl = await uploadSquarePhotoWebP(currentSpace.id, webpBlob);
@@ -350,9 +398,28 @@ export function ChatSpace() {
       messageType: 'photo_square',
       mediaUrl,
       replyToId: replyTo?.id ?? null,
+      payload: { mediaKind: 'camera_square' },
     });
     setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
     setPendingPhoto(null);
+    setReplyTo(null);
+    scrollToBottom();
+  };
+
+  // Square video note ("квадратный кружок" 1:1)
+  const handleCaptureVideo = async (blob: Blob, ext: string, contentType: string) => {
+    if (!currentSpace || !myMember) return;
+    setCameraMode(null);
+    const mediaUrl = await uploadChatMedia(currentSpace.id, blob, ext, contentType);
+    const sent = await sendMessage({
+      spaceId: currentSpace.id,
+      senderId: myMember.id,
+      messageType: 'photo_square',
+      mediaUrl,
+      replyToId: replyTo?.id ?? null,
+      payload: { mediaKind: 'video' },
+    });
+    setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
     setReplyTo(null);
     scrollToBottom();
   };
@@ -369,6 +436,31 @@ export function ChatSpace() {
       existingReactionId: existing?.id,
     });
     setActiveMsgId(null);
+  };
+
+  const handlePlusPointerDown = () => {
+    plusTriggeredVideoRef.current = false;
+    plusHoldTimerRef.current = window.setTimeout(() => {
+      plusTriggeredVideoRef.current = true;
+      setCameraMode('video');
+    }, 280);
+  };
+
+  const handlePlusPointerUp = () => {
+    if (plusHoldTimerRef.current) {
+      window.clearTimeout(plusHoldTimerRef.current);
+      plusHoldTimerRef.current = null;
+    }
+    if (!plusTriggeredVideoRef.current) {
+      setMediaSheetOpen(true);
+    }
+  };
+
+  const handlePlusPointerCancel = () => {
+    if (plusHoldTimerRef.current) {
+      window.clearTimeout(plusHoldTimerRef.current);
+      plusHoldTimerRef.current = null;
+    }
   };
 
   const getMemberById = (id: string | null) => members.find((m) => m.id === id);
@@ -432,6 +524,7 @@ export function ChatSpace() {
               ? messages.find((m) => m.id === msg.reply_to_id)
               : null;
             const msgReactions = reactions.filter((r) => r.message_id === msg.id);
+            const mediaKind = (msg.payload as { mediaKind?: string } | undefined)?.mediaKind;
 
             const groupedReactions = msgReactions.reduce<
               Record<string, { count: number; mine: boolean }>
@@ -451,9 +544,35 @@ export function ChatSpace() {
                     Сообщение удалено
                   </div>
                 ) : msg.message_type === 'photo_square' && msg.media_url ? (
-                  <div className="chat-photo-wrap" onClick={() => setLightboxUrl(msg.media_url)}>
-                    <img src={msg.media_url} alt="Фото" className="chat-photo-img" loading="lazy" />
-                  </div>
+                  mediaKind === 'video' ? (
+                    <div
+                      className="chat-video-square-wrap"
+                      onClick={() => setLightboxMedia({ url: msg.media_url!, kind: 'video' })}
+                    >
+                      <video
+                        src={msg.media_url}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        className="chat-photo-img"
+                      />
+                    </div>
+                  ) : mediaKind === 'gallery' ? (
+                    <div
+                      className="chat-gallery-wrap"
+                      onClick={() => setLightboxMedia({ url: msg.media_url!, kind: 'image' })}
+                    >
+                      <img src={msg.media_url} alt="Фото" className="chat-gallery-img" loading="lazy" />
+                    </div>
+                  ) : (
+                    <div
+                      className="chat-photo-wrap"
+                      onClick={() => setLightboxMedia({ url: msg.media_url!, kind: 'image' })}
+                    >
+                      <img src={msg.media_url} alt="Фото 1:1" className="chat-photo-img" loading="lazy" />
+                    </div>
+                  )
                 ) : (
                   <div
                     className={`chat-msg-bubble ${
@@ -462,7 +581,7 @@ export function ChatSpace() {
                     onClick={() => setActiveMsgId((prev) => (prev === msg.id ? null : msg.id))}
                   >
                     {repliedMsg && (
-                      <div className="chat-reply-preview">{repliedMsg.content || 'Фото'}</div>
+                      <div className="chat-reply-preview">{repliedMsg.content || 'Медиа'}</div>
                     )}
                     {msg.content}
                   </div>
@@ -546,7 +665,7 @@ export function ChatSpace() {
 
       {replyTo && (
         <div className="chat-reply-banner">
-          <span>Ответ: {replyTo.content || 'Фото'}</span>
+          <span>Ответ: {replyTo.content || 'Медиа'}</span>
           <button type="button" onClick={() => setReplyTo(null)} aria-label="Отменить ответ">
             <X size={16} />
           </button>
@@ -561,15 +680,20 @@ export function ChatSpace() {
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) setPendingPhoto(file);
+            if (file) {
+              handleGalleryFile(file).catch(console.error);
+            }
             e.target.value = '';
           }}
         />
         <button
           type="button"
           className="chat-plus-btn"
-          onClick={() => fileInputRef.current?.click()}
-          aria-label="Прикрепить фото"
+          onPointerDown={handlePlusPointerDown}
+          onPointerUp={handlePlusPointerUp}
+          onPointerCancel={handlePlusPointerCancel}
+          onContextMenu={(e) => e.preventDefault()}
+          aria-label="Медиа (нажмите для фото/галереи, удерживайте для квадратного видео)"
         >
           <Plus size={20} />
         </button>
@@ -585,10 +709,65 @@ export function ChatSpace() {
           }}
         />
 
-        <button type="submit" className="chat-send-btn" disabled={!text.trim() || sending}>
+        <button type="submit" className="chat-send-btn" disabled={!text.trim()}>
           <ArrowUp size={20} />
         </button>
       </form>
+
+      {mediaSheetOpen && (
+        <Portal>
+          <div className="chat-media-sheet-overlay" onClick={() => setMediaSheetOpen(false)}>
+            <div className="chat-media-sheet" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="chat-media-option"
+                onClick={() => {
+                  setMediaSheetOpen(false);
+                  setCameraMode('photo');
+                }}
+              >
+                <Camera size={20} />
+                <span>Сделать фото сейчас</span>
+              </button>
+              <button
+                type="button"
+                className="chat-media-option"
+                onClick={() => {
+                  setMediaSheetOpen(false);
+                  fileInputRef.current?.click();
+                }}
+              >
+                <ImageIcon size={20} />
+                <span>Выбрать из галереи</span>
+              </button>
+              <button
+                type="button"
+                className="chat-media-option"
+                onClick={() => {
+                  setMediaSheetOpen(false);
+                  setCameraMode('video');
+                }}
+              >
+                <Video size={20} />
+                <span>Записать квадратный кружок</span>
+              </button>
+            </div>
+          </div>
+        </Portal>
+      )}
+
+      {cameraMode && (
+        <CameraCaptureModal
+          mode={cameraMode}
+          onClose={() => setCameraMode(null)}
+          onCapturePhoto={(blob) => {
+            setCameraMode(null);
+            const file = new File([blob], 'camera.webp', { type: 'image/webp' });
+            setPendingPhoto(file);
+          }}
+          onCaptureVideo={handleCaptureVideo}
+        />
+      )}
 
       {pendingPhoto && (
         <SquarePhotoEditor
@@ -598,12 +777,12 @@ export function ChatSpace() {
         />
       )}
 
-      {lightboxUrl && (
+      {lightboxMedia && (
         <Portal>
           <div
             className="chat-lightbox"
             onClick={() => {
-              setLightboxUrl(null);
+              setLightboxMedia(null);
               setLightboxZoom(1);
             }}
           >
@@ -611,29 +790,46 @@ export function ChatSpace() {
               type="button"
               className="chat-lightbox-close"
               onClick={() => {
-                setLightboxUrl(null);
+                setLightboxMedia(null);
                 setLightboxZoom(1);
               }}
-              aria-label="Закрыть фото"
+              aria-label="Закрыть"
             >
               <X size={20} />
             </button>
-            <img
-              src={lightboxUrl}
-              alt="Просмотр фото"
-              style={{
-                maxWidth: '100%',
-                maxHeight: '88dvh',
-                borderRadius: 16,
-                transform: `scale(${lightboxZoom})`,
-                transition: 'transform 200ms var(--ease-spring)',
-                cursor: lightboxZoom > 1 ? 'zoom-out' : 'zoom-in',
-              }}
-              onClick={(e) => {
-                e.stopPropagation();
-                setLightboxZoom((z) => (z === 1 ? 2 : 1));
-              }}
-            />
+            {lightboxMedia.kind === 'video' ? (
+              <video
+                src={lightboxMedia.url}
+                autoPlay
+                loop
+                playsInline
+                controls
+                style={{
+                  width: 'min(90vw, 400px)',
+                  aspectRatio: '1 / 1',
+                  objectFit: 'cover',
+                  borderRadius: 28,
+                }}
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <img
+                src={lightboxMedia.url}
+                alt="Просмотр фото"
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '88dvh',
+                  borderRadius: 16,
+                  transform: `scale(${lightboxZoom})`,
+                  transition: 'transform 200ms var(--ease-spring)',
+                  cursor: lightboxZoom > 1 ? 'zoom-out' : 'zoom-in',
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setLightboxZoom((z) => (z === 1 ? 2 : 1));
+                }}
+              />
+            )}
           </div>
         </Portal>
       )}

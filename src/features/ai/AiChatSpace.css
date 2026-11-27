@@ -4,7 +4,7 @@
   background: var(--bg-pure);
   display: flex;
   flex-direction: column;
-  padding: calc(12px + var(--sat)) 14px calc(12px + var(--sab)) calc(44px + var(--sal));
+  padding: calc(12px + var(--sat)) 14px calc(12px + var(--sab)) 14px;
 }
 
 .ai-topbar {
