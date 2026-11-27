@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, LogOut, Plus, Sparkles } from 'lucide-react';
+import { ArrowRight, LogOut, Plus } from 'lucide-react';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { signOutUser } from '@/services/authService';
 import {
@@ -83,7 +83,6 @@ export function LobbyHub({ initialInviteCode }: LobbyHubProps) {
         userId: user.id,
         profile,
       });
-      // Clean ?invite= from URL after joining
       if (window.location.search.includes('invite=')) {
         const url = new URL(window.location.href);
         url.searchParams.delete('invite');
@@ -103,29 +102,22 @@ export function LobbyHub({ initialInviteCode }: LobbyHubProps) {
     resetSession();
   };
 
-  const userColor = profile?.color_hex || '#A855F7';
   const userName = profile?.display_name || profile?.username || 'Участник';
 
   return (
     <main className="lobby-hub">
       <div className="lobby-inner">
         <div className="lobby-header">
-          <div className="lobby-user-pill">
-            <span
-              className="lobby-user-dot"
-              style={{ backgroundColor: userColor, boxShadow: `0 0 8px ${userColor}` }}
-            />
-            <span>{userName}</span>
-          </div>
+          <div className="lobby-user-name">{userName}</div>
           <button type="button" className="lobby-signout" onClick={handleSignOut}>
-            <LogOut size={16} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+            <LogOut size={15} />
             Выйти
           </button>
         </div>
 
         {spaces.length > 0 && (
-          <section className="lobby-card">
-            <h2 className="lobby-card-title">Мои пространства</h2>
+          <section className="lobby-section">
+            <h2 className="lobby-section-title">Комнаты</h2>
             <div className="lobby-list">
               {spaces.map((sp) => (
                 <button
@@ -136,37 +128,34 @@ export function LobbyHub({ initialInviteCode }: LobbyHubProps) {
                   onClick={() => handleOpenSpace(sp)}
                 >
                   <span>{sp.title}</span>
-                  <ArrowRight size={16} color="#A855F7" />
+                  <ArrowRight size={17} color="#a1a1aa" />
                 </button>
               ))}
             </div>
           </section>
         )}
 
-        <form className="lobby-card" onSubmit={handleCreate}>
-          <h2 className="lobby-card-title">
-            <Sparkles size={15} color="#A855F7" style={{ verticalAlign: 'middle', marginRight: 6 }} />
-            Создать комнату (до 10 человек)
-          </h2>
+        <form className="lobby-section" onSubmit={handleCreate}>
+          <h2 className="lobby-section-title">Новая комната</h2>
           <div className="lobby-row">
             <input
               type="text"
               className="lobby-input"
-              placeholder="Название комнаты"
+              placeholder="Название"
               maxLength={64}
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               disabled={loading}
             />
             <button type="submit" className="lobby-btn-primary" disabled={loading}>
-              <Plus size={16} style={{ verticalAlign: 'middle', marginRight: 4 }} />
+              <Plus size={16} />
               Создать
             </button>
           </div>
         </form>
 
-        <form className="lobby-card" onSubmit={handleJoin}>
-          <h2 className="lobby-card-title">Войти по приглашению</h2>
+        <form className="lobby-section" onSubmit={handleJoin}>
+          <h2 className="lobby-section-title">По коду</h2>
           <div className="lobby-row">
             <input
               type="text"
@@ -178,7 +167,7 @@ export function LobbyHub({ initialInviteCode }: LobbyHubProps) {
             />
             <button
               type="submit"
-              className="lobby-btn-primary"
+              className="lobby-btn-secondary"
               disabled={loading || !inviteCode.trim()}
             >
               Войти

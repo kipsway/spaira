@@ -262,7 +262,7 @@ export function DrawingSpace() {
                 <img src={d.image_url} alt="" className="draw-tile-img" loading="lazy" />
               ) : (
                 <div className="draw-tile-empty">
-                  {isShared ? <Users size={22} color="#a855f7" /> : <Brush size={20} />}
+                  {isShared ? <Users size={22} color="#ffffff" /> : <Brush size={20} />}
                 </div>
               )}
 

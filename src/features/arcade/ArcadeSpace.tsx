@@ -151,7 +151,7 @@ export function ArcadeSpace() {
               setActiveGame(g);
             }}
           >
-            <Gamepad2 size={26} color="#a855f7" />
+            <Gamepad2 size={24} color="#ffffff" />
             <span className="arcade-tile-title">{g.title}</span>
           </button>
         ))}
@@ -167,7 +167,7 @@ export function ArcadeSpace() {
               setActiveAnimation(a);
             }}
           >
-            <Sparkles size={24} color="#d946ef" />
+            <Sparkles size={22} color="#a1a1aa" />
             <span className="arcade-tile-title">{a.title}</span>
           </button>
         ))}
@@ -176,10 +176,10 @@ export function ArcadeSpace() {
           type="button"
           className="arcade-tile arcade-tile--add"
           onClick={() => setCreateOpen(true)}
-          aria-label="Создать игру или анимацию с ИИ"
+          aria-label="Создать игру или анимацию"
         >
-          <Plus size={26} />
-          <span className="arcade-tile-title">Создать с ИИ</span>
+          <Plus size={24} />
+          <span className="arcade-tile-title">Создать</span>
         </button>
       </div>
 
@@ -240,7 +240,7 @@ export function ArcadeSpace() {
                 Рекорды комнаты{scores[0] ? ` · Лучший: ${scores[0].score}` : ''}
               </span>
               {myMember && (
-                <span style={{ color: '#a855f7' }}>
+                <span style={{ color: '#ffffff' }}>
                   Мой:{' '}
                   {scores
                     .filter((s) => s.member_id === myMember.id)
@@ -256,7 +256,7 @@ export function ArcadeSpace() {
                   <span>
                     {idx + 1}. {getMemberName(s.member_id)}
                   </span>
-                  <span style={{ color: '#a855f7', fontWeight: 600 }}>{s.score}</span>
+                  <span style={{ color: '#ffffff', fontWeight: 800 }}>{s.score}</span>
                 </div>
               ))
             )}
@@ -307,7 +307,7 @@ export function ArcadeSpace() {
                       spaceId: currentSpace.id,
                       senderId: myMember.id,
                       messageType: 'system',
-                      content: `✨ ${myMember.nickname} поделился анимацией «${activeAnimation.title}» из Пространства №5`,
+                      content: `${myMember.nickname} поделился анимацией «${activeAnimation.title}»`,
                     });
                     setActiveAnimation(null);
                   }}

@@ -83,8 +83,7 @@ export function App() {
             width: 10,
             height: 10,
             borderRadius: '9999px',
-            backgroundColor: '#a855f7',
-            boxShadow: '0 0 18px rgba(168, 85, 247, 0.85)',
+            backgroundColor: '#ffffff',
           }}
         />
       </main>

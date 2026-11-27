@@ -9,21 +9,12 @@ interface SpacePagerProps {
   renderSpace: (index: SpaceIndex) => ReactNode;
 }
 
+const SPACES: SpaceIndex[] = [1, 2, 3, 4, 5];
+
 function wrapSpaceIndex(index: number): SpaceIndex {
   if (index < 1) return 5;
   if (index > 5) return 1;
   return index as SpaceIndex;
-}
-
-function findScrollContainer(target: EventTarget | null): HTMLElement | null {
-  let el = target instanceof HTMLElement ? target : null;
-  while (el) {
-    if (el.dataset.scrollContainer === 'true') {
-      return el;
-    }
-    el = el.parentElement;
-  }
-  return null;
 }
 
 export function SpacePager({
@@ -33,174 +24,98 @@ export function SpacePager({
   renderSpace,
 }: SpacePagerProps) {
   const [dragY, setDragY] = useState(0);
-  const [animatingTo, setAnimatingTo] = useState<'next' | 'prev' | 'reset' | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const touchStartY = useRef<number | null>(null);
-  const touchStartX = useRef<number | null>(null);
-  const touchStartTime = useRef<number>(0);
-  const scrollContainerRef = useRef<HTMLElement | null>(null);
-  const canSwipeRef = useRef<boolean>(false);
-  const wheelLockRef = useRef<number>(0);
+  const startYRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number>(0);
 
-  const prevIndex = wrapSpaceIndex(activeIndex - 1);
-  const nextIndex = wrapSpaceIndex(activeIndex + 1);
+  const goNext = useCallback(() => {
+    onChangeIndex(wrapSpaceIndex(activeIndex + 1));
+  }, [activeIndex, onChangeIndex]);
 
-  const commitTransition = useCallback(
-    (direction: 'next' | 'prev') => {
-      if (animatingTo) return;
-      setAnimatingTo(direction);
-      setDragY(0);
-      window.setTimeout(() => {
-        onChangeIndex(direction === 'next' ? nextIndex : prevIndex);
-        setAnimatingTo(null);
-      }, 310);
-    },
-    [animatingTo, nextIndex, onChangeIndex, prevIndex]
-  );
+  const goPrev = useCallback(() => {
+    onChangeIndex(wrapSpaceIndex(activeIndex - 1));
+  }, [activeIndex, onChangeIndex]);
 
-  // Keyboard navigation for desktop
+  // Keyboard navigation on desktop
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isLocked || animatingTo) return;
+      if (isLocked) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
-        commitTransition('next');
+        goNext();
       } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
         e.preventDefault();
-        commitTransition('prev');
+        goPrev();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isLocked, animatingTo, commitTransition]);
+  }, [isLocked, goNext, goPrev]);
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (isLocked || animatingTo || e.touches.length !== 1) return;
-    touchStartY.current = e.touches[0].clientY;
-    touchStartX.current = e.touches[0].clientX;
-    touchStartTime.current = Date.now();
-    scrollContainerRef.current = findScrollContainer(e.target);
-    canSwipeRef.current = false;
+  const handleRailPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isLocked) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startYRef.current = e.clientY;
+    startTimeRef.current = Date.now();
+    setIsDragging(true);
+    setDragY(0);
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (
-      isLocked ||
-      animatingTo ||
-      touchStartY.current === null ||
-      touchStartX.current === null ||
-      e.touches.length !== 1
-    ) {
-      return;
-    }
-
-    const dy = e.touches[0].clientY - touchStartY.current;
-    const dx = e.touches[0].clientX - touchStartX.current;
-
-    // Ignore predominantly horizontal gestures
-    if (!canSwipeRef.current && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 10) {
-      touchStartY.current = null;
-      return;
-    }
-
-    const scroller = scrollContainerRef.current;
-    if (scroller && !canSwipeRef.current) {
-      const atTop = scroller.scrollTop <= 1;
-      const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-      const swipingUp = dy < -6; // Wants next space
-      const swipingDown = dy > 6; // Wants prev space
-
-      if ((swipingUp && !atBottom) || (swipingDown && !atTop)) {
-        // Let inner container scroll normally
-        return;
-      }
-    }
-
-    if (Math.abs(dy) > 8) {
-      canSwipeRef.current = true;
-      setDragY(dy * 0.82);
-    }
+  const handleRailPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDragging || startYRef.current === null || isLocked) return;
+    const dy = e.clientY - startYRef.current;
+    setDragY(dy * 0.65);
   };
 
-  const handleTouchEnd = () => {
-    if (isLocked || animatingTo || touchStartY.current === null) {
-      touchStartY.current = null;
-      return;
-    }
-
-    const elapsed = Math.max(1, Date.now() - touchStartTime.current);
+  const handleRailPointerUp = () => {
+    if (!isDragging || startYRef.current === null) return;
+    const elapsed = Math.max(1, Date.now() - startTimeRef.current);
     const velocity = Math.abs(dragY) / elapsed;
-    const thresholdReached = Math.abs(dragY) > 64 || (Math.abs(dragY) > 24 && velocity > 0.35);
 
-    if (canSwipeRef.current && thresholdReached) {
-      commitTransition(dragY < 0 ? 'next' : 'prev');
-    } else if (dragY !== 0) {
-      setAnimatingTo('reset');
-      setDragY(0);
-      window.setTimeout(() => setAnimatingTo(null), 260);
+    if (Math.abs(dragY) > 42 || (Math.abs(dragY) > 18 && velocity > 0.3)) {
+      if (dragY < 0) goNext();
+      else goPrev();
     }
 
-    touchStartY.current = null;
-    touchStartX.current = null;
-    canSwipeRef.current = false;
+    startYRef.current = null;
+    setIsDragging(false);
+    setDragY(0);
   };
 
-  const handleWheel = (e: React.WheelEvent) => {
-    if (isLocked || animatingTo) return;
-    const now = Date.now();
-    if (now - wheelLockRef.current < 480) return;
-
-    const scroller = findScrollContainer(e.target);
-    if (scroller) {
-      const atTop = scroller.scrollTop <= 1;
-      const atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
-      if ((e.deltaY > 0 && !atBottom) || (e.deltaY < 0 && !atTop)) {
-        return;
-      }
-    }
-
-    if (Math.abs(e.deltaY) > 36) {
-      wheelLockRef.current = now;
-      commitTransition(e.deltaY > 0 ? 'next' : 'prev');
-    }
-  };
-
-  // Track position:
-  // -33.3333% = middle slot (activeIndex)
-  //  0%        = top slot (prevIndex)
-  // -66.6666% = bottom slot (nextIndex)
-  let basePercent = -33.333333;
-  if (animatingTo === 'next') basePercent = -66.666667;
-  if (animatingTo === 'prev') basePercent = 0;
-
-  const isTransitioning = animatingTo !== null;
+  // All 5 spaces stay mounted (keep-alive) for instant, zero-lag switching
+  const offsetPercent = -(activeIndex - 1) * 20;
 
   return (
-    <div
-      className="space-pager"
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
-      onWheel={handleWheel}
-    >
+    <div className="space-pager">
+      {!isLocked && (
+        <div
+          className="space-left-rail"
+          onPointerDown={handleRailPointerDown}
+          onPointerMove={handleRailPointerMove}
+          onPointerUp={handleRailPointerUp}
+          onPointerCancel={handleRailPointerUp}
+          aria-hidden="true"
+        />
+      )}
+
       <div
         className="space-pager-track"
         style={{
-          transform: `translate3d(0, calc(${basePercent}% + ${dragY}px), 0)`,
-          transition: isTransitioning ? 'transform 310ms var(--ease-spring)' : 'none',
+          transform: `translate3d(0, calc(${offsetPercent}% + ${dragY}px), 0)`,
+          transition: isDragging
+            ? 'none'
+            : 'transform 380ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
       >
-        <section className="space-pager-slide" aria-hidden="true">
-          {renderSpace(prevIndex)}
-        </section>
-        <section className="space-pager-slide">{renderSpace(activeIndex)}</section>
-        <section className="space-pager-slide" aria-hidden="true">
-          {renderSpace(nextIndex)}
-        </section>
+        {SPACES.map((idx) => (
+          <section key={idx} className="space-pager-slide">
+            {renderSpace(idx)}
+          </section>
+        ))}
       </div>
     </div>
   );

@@ -2,7 +2,7 @@
   width: 100%;
   height: 100%;
   background: var(--bg-pure);
-  padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) 30px;
+  padding: calc(16px + var(--sat)) 14px calc(16px + var(--sab)) calc(44px + var(--sal));
   overflow-y: auto;
 }
 
@@ -24,19 +24,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.2s ease, transform 0.15s ease;
-}
-
-.draw-tile:active {
-  transform: scale(0.98);
 }
 
 .draw-tile--mine {
-  border-color: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.45);
 }
 
 .draw-tile--shared {
-  border-color: rgba(168, 85, 247, 0.45);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .draw-tile-img {
@@ -68,7 +63,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.7);
+  background: #ffffff;
+  border: 1px solid #000000;
 }
 
 .draw-presence-dot--editing {
@@ -82,7 +78,7 @@
   }
   50% {
     transform: scale(1.35);
-    opacity: 0.65;
+    opacity: 0.55;
   }
 }
 
@@ -102,8 +98,8 @@
   position: absolute;
   top: calc(14px + var(--sat));
   right: 16px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
@@ -116,5 +112,6 @@
 .draw-viewer-author {
   margin-top: 14px;
   font-size: 0.875rem;
+  font-weight: 700;
   color: var(--text-secondary);
 }

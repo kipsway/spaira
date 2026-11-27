@@ -16,8 +16,9 @@ body,
   height: 100%;
   background-color: var(--bg-pure);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto,
-    sans-serif;
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow: hidden;
@@ -25,10 +26,20 @@ body,
   user-select: none;
 }
 
+h1,
+h2,
+h3,
+strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
 button,
 input,
 textarea {
   font-family: inherit;
+  font-weight: 600;
   color: inherit;
 }
 
@@ -37,6 +48,15 @@ button {
   border: none;
   cursor: pointer;
   padding: 0;
+  transition:
+    transform 180ms var(--ease-bounce),
+    opacity 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 input,
@@ -44,7 +64,41 @@ textarea {
   user-select: text;
 }
 
-/* Minimal scrollbar for inner scroll areas */
+/* Tactile Spring Keyframes */
+@keyframes springSheetUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes springModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes msgSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Minimal scrollbar */
 ::-webkit-scrollbar {
   width: 3px;
   height: 3px;

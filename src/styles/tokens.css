@@ -1,26 +1,30 @@
 :root {
-  /* Core AMOLED Palette */
+  /* Monochrome AMOLED Palette (Black / Graphite / White) */
   --bg-pure: #000000;
-  --bg-surface: #0a0a0d;
-  --bg-elevated: #121218;
-  --bg-glass: rgba(12, 12, 16, 0.72);
+  --bg-surface: #101012;
+  --bg-elevated: #1a1a1e;
+  --bg-hover: #242429;
+  --bg-glass: rgba(16, 16, 18, 0.88);
 
-  /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-active: rgba(168, 85, 247, 0.55);
+  /* Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-active: #ffffff;
 
   /* Text */
   --text-primary: #ffffff;
   --text-secondary: #a1a1aa;
-  --text-muted: #52525b;
+  --text-muted: #63636e;
 
-  /* Neon Accents (from visual reference) */
-  --accent-primary: #a855f7;
-  --accent-violet: #8b5cf6;
-  --accent-magenta: #d946ef;
-  --accent-glow: rgba(168, 85, 247, 0.45);
-  --danger: #ef4444;
-  --success: #22c55e;
+  /* Monochrome Accent */
+  --accent-primary: #ffffff;
+  --accent-contrast: #000000;
+  --danger: #f87171;
+  --success: #e4e4e7;
+
+  /* Material You 3 Bold Typography */
+  --font-display: 'Onest', 'Roboto Flex', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Onest', 'Roboto Flex', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Safe Area Insets */
   --sat: env(safe-area-inset-top, 0px);
@@ -29,12 +33,13 @@
   --sar: env(safe-area-inset-right, 0px);
 
   /* Radii */
-  --radius-sm: 10px;
+  --radius-sm: 12px;
   --radius-md: 16px;
   --radius-lg: 22px;
   --radius-pill: 9999px;
 
-  /* Transitions */
+  /* Real Spring Physics Curves */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-space: 380ms;
+  --ease-bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --duration-space: 360ms;
 }

@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, Copy, Plus, Reply, Settings, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowUp, Copy, Plus, Reply, Settings, Trash2, X } from 'lucide-react';
 import { Portal } from '@/components/Portal';
-import { askSpairaCore } from '@/core/spairaCore';
 import { ChatGameCapsule, GameSessionModal } from '@/features/chat/GameSessionModal';
 import { SquarePhotoEditor } from '@/features/chat/SquarePhotoEditor';
 import { SettingsSheet } from '@/features/settings/SettingsSheet';
+import {
+  enqueueOfflineMessage,
+  getQueuedMessages,
+  removeQueuedMessage,
+} from '@/lib/offlineQueue';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import {
   fetchMessages,
@@ -17,25 +21,99 @@ import {
   type ReactionRow,
 } from '@/services/chatService';
 import { fetchActiveGameSession } from '@/services/gameSessionService';
-import {
-  enqueueOfflineMessage,
-  getQueuedMessages,
-  removeQueuedMessage,
-} from '@/lib/offlineQueue';
 import { useAppStore } from '@/store/useAppStore';
 import type { GameSession, Message } from '@/types/database';
 import './ChatSpace.css';
 
 const QUICK_EMOJIS = ['❤️', '🔥', '😂', '👍'];
 
+interface SwipeableMessageProps {
+  msg: Message;
+  isOwn: boolean;
+  onSwipeReply: (msg: Message) => void;
+  children: React.ReactNode;
+}
+
+function SwipeableMessage({ msg, isOwn, onSwipeReply, children }: SwipeableMessageProps) {
+  const [offsetX, setOffsetX] = useState(0);
+  const startXRef = useRef<number | null>(null);
+  const startYRef = useRef<number | null>(null);
+  const swipingRef = useRef(false);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (msg.is_deleted || e.touches.length !== 1) return;
+    startXRef.current = e.touches[0].clientX;
+    startYRef.current = e.touches[0].clientY;
+    swipingRef.current = false;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (startXRef.current === null || startYRef.current === null || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - startXRef.current;
+    const dy = e.touches[0].clientY - startYRef.current;
+
+    if (!swipingRef.current) {
+      if (Math.abs(dy) > Math.abs(dx)) {
+        startXRef.current = null;
+        return;
+      }
+      if (dx < -8) {
+        swipingRef.current = true;
+      }
+    }
+
+    if (swipingRef.current) {
+      const clamped = Math.max(-64, Math.min(0, dx));
+      setOffsetX(clamped);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (swipingRef.current && offsetX <= -44) {
+      onSwipeReply(msg);
+    }
+    startXRef.current = null;
+    startYRef.current = null;
+    swipingRef.current = false;
+    setOffsetX(0);
+  };
+
+  const progress = Math.min(1, Math.abs(offsetX) / 44);
+
+  return (
+    <div
+      className="chat-msg-swipe-wrap"
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
+    >
+      {offsetX < -6 && (
+        <div
+          className="chat-msg-swipe-reply-hint"
+          style={{
+            opacity: progress,
+            transform: `scale(${0.75 + progress * 0.25})`,
+          }}
+        >
+          <Reply size={15} />
+        </div>
+      )}
+      <div
+        className={`chat-msg-row ${isOwn ? 'chat-msg-row--own' : 'chat-msg-row--other'}`}
+        style={{
+          transform: `translate3d(${offsetX}px, 0, 0)`,
+          transition: swipingRef.current ? 'none' : 'transform 280ms var(--ease-bounce)',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function ChatSpace() {
-  const {
-    user,
-    currentSpace,
-    members,
-    isOnline,
-    setGestureLocked,
-  } = useAppStore();
+  const { user, currentSpace, members, isOnline, setGestureLocked } = useAppStore();
 
   const myMember = useMemo(
     () => members.find((m) => m.user_id === user?.id) ?? null,
@@ -47,6 +125,7 @@ export function ChatSpace() {
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [activeMsgId, setActiveMsgId] = useState<string | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
   const [typingUsers, setTypingUsers] = useState<string[]>([]);
   const [pendingPhoto, setPendingPhoto] = useState<File | null>(null);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
@@ -136,13 +215,11 @@ export function ChatSpace() {
     };
   }, [currentSpace?.id, myMember?.id]);
 
-  // Lock vertical space swipe when modal editor, lightbox, game or settings is open
   useEffect(() => {
     setGestureLocked(Boolean(pendingPhoto || lightboxUrl || gameModalOpen || settingsOpen));
     return () => setGestureLocked(false);
   }, [pendingPhoto, lightboxUrl, gameModalOpen, settingsOpen, setGestureLocked]);
 
-  // Load and subscribe to active group game session
   useEffect(() => {
     if (!currentSpace || !isSupabaseConfigured) return;
     fetchActiveGameSession(currentSpace.id).then(setActiveSession).catch(console.error);
@@ -184,7 +261,6 @@ export function ChatSpace() {
     }, 1500);
   };
 
-  // Flush IndexedDB offline message queue when connection is restored
   useEffect(() => {
     if (!isOnline || !currentSpace || !isSupabaseConfigured) return;
 
@@ -205,7 +281,7 @@ export function ChatSpace() {
               sent,
             ]);
           } catch {
-            // Keep in queue if still failing
+            // Keep in queue
           }
         }
       })
@@ -235,7 +311,7 @@ export function ChatSpace() {
           space_id: currentSpace.id,
           sender_id: myMember.id,
           message_type: 'text',
-          content: `${clean} ⏳`,
+          content: `${clean} (ожидает сети)`,
           media_url: null,
           payload: { offlinePending: true },
           reply_to_id: replyTo?.id ?? null,
@@ -260,49 +336,6 @@ export function ChatSpace() {
       setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
       setReplyTo(null);
       scrollToBottom();
-
-      // Trigger SPAIRA Core only when explicitly addressed (@spaira or @ии)
-      if (/^(@spaira|@ии)\b/i.test(clean)) {
-        const promptText = clean.replace(/^(@spaira|@ии)\b[,:\s]*/i, '').trim() || clean;
-        try {
-          const { replyText } = await askSpairaCore({
-            space: currentSpace,
-            members,
-            currentMember: myMember,
-            activeSpaceIndex: 2,
-            history: [
-              ...messages.slice(-6).map((m) => ({
-                role: (m.message_type === 'ai_response' ? 'assistant' : 'user') as
-                  | 'user'
-                  | 'assistant',
-                content: m.content || '[медиа]',
-              })),
-              { role: 'user', content: `${myMember.nickname}: ${promptText}` },
-            ],
-          });
-
-          const aiMsg = await sendMessage({
-            spaceId: currentSpace.id,
-            senderId: myMember.id,
-            messageType: 'ai_response',
-            content: replyText,
-            replyToId: sent.id,
-          });
-          setMessages((prev) => (prev.some((m) => m.id === aiMsg.id) ? prev : [...prev, aiMsg]));
-          scrollToBottom();
-        } catch (aiErr) {
-          const errMsg = await sendMessage({
-            spaceId: currentSpace.id,
-            senderId: myMember.id,
-            messageType: 'system',
-            content:
-              aiErr instanceof Error
-                ? `SPAIRA: ${aiErr.message}`
-                : 'SPAIRA: Не удалось обработать запрос',
-          });
-          setMessages((prev) => (prev.some((m) => m.id === errMsg.id) ? prev : [...prev, errMsg]));
-        }
-      }
     } finally {
       setSending(false);
     }
@@ -349,11 +382,11 @@ export function ChatSpace() {
         <div className="chat-top-actions">
           <button
             type="button"
-            className="chat-top-pill"
+            className="chat-top-btn"
             onClick={() => setSettingsOpen(true)}
             aria-label="Настройки комнаты"
           >
-            <Settings size={14} />
+            <Settings size={17} />
           </button>
         </div>
       </div>
@@ -365,7 +398,6 @@ export function ChatSpace() {
       <div
         ref={listRef}
         className="chat-messages"
-        data-scroll-container="true"
         onScroll={async (e) => {
           const el = e.currentTarget;
           if (
@@ -391,7 +423,7 @@ export function ChatSpace() {
         }}
       >
         {messages.length === 0 ? (
-          <div className="chat-empty">Напишите что-нибудь или отправьте квадратное фото 1:1</div>
+          <div className="chat-empty">Сообщений пока нет</div>
         ) : (
           messages.map((msg) => {
             const author = getMemberById(msg.sender_id);
@@ -411,26 +443,16 @@ export function ChatSpace() {
             }, {});
 
             return (
-              <div
-                key={msg.id}
-                className={`chat-msg-row ${isOwn ? 'chat-msg-row--own' : 'chat-msg-row--other'}`}
-              >
-                {!isOwn && author && (
-                  <span className="chat-msg-author" style={{ color: author.color_hex }}>
-                    {author.nickname}
-                  </span>
-                )}
+              <SwipeableMessage key={msg.id} msg={msg} isOwn={isOwn} onSwipeReply={setReplyTo}>
+                {!isOwn && author && <span className="chat-msg-author">{author.nickname}</span>}
 
                 {msg.is_deleted ? (
                   <div className="chat-msg-bubble chat-msg-bubble--other chat-msg-bubble--deleted">
                     Сообщение удалено
                   </div>
                 ) : msg.message_type === 'photo_square' && msg.media_url ? (
-                  <div
-                    className="chat-photo-wrap"
-                    onClick={() => setLightboxUrl(msg.media_url)}
-                  >
-                    <img src={msg.media_url} alt="Фото 1:1" className="chat-photo-img" loading="lazy" />
+                  <div className="chat-photo-wrap" onClick={() => setLightboxUrl(msg.media_url)}>
+                    <img src={msg.media_url} alt="Фото" className="chat-photo-img" loading="lazy" />
                   </div>
                 ) : (
                   <div
@@ -440,9 +462,7 @@ export function ChatSpace() {
                     onClick={() => setActiveMsgId((prev) => (prev === msg.id ? null : msg.id))}
                   >
                     {repliedMsg && (
-                      <div className="chat-reply-preview">
-                        {repliedMsg.content || 'Фото'}
-                      </div>
+                      <div className="chat-reply-preview">{repliedMsg.content || 'Фото'}</div>
                     )}
                     {msg.content}
                   </div>
@@ -471,7 +491,7 @@ export function ChatSpace() {
                       <button
                         key={em}
                         type="button"
-                        className="chat-mini-btn"
+                        className="chat-emoji-btn"
                         onClick={() => handleToggleReaction(msg.id, em)}
                       >
                         {em}
@@ -479,43 +499,46 @@ export function ChatSpace() {
                     ))}
                     <button
                       type="button"
-                      className="chat-mini-btn"
+                      className="chat-action-btn"
                       onClick={() => {
                         setReplyTo(msg);
                         setActiveMsgId(null);
                       }}
-                      aria-label="Ответить"
                     >
-                      <Reply size={13} />
+                      <Reply size={15} />
+                      Ответить
                     </button>
                     {msg.content && (
                       <button
                         type="button"
-                        className="chat-mini-btn"
+                        className="chat-action-btn"
                         onClick={() => {
                           navigator.clipboard?.writeText(msg.content || '');
+                          setCopiedMsgId(msg.id);
+                          setTimeout(() => setCopiedMsgId(null), 1200);
                           setActiveMsgId(null);
                         }}
-                        aria-label="Копировать"
                       >
-                        <Copy size={13} />
+                        <Copy size={15} />
+                        {copiedMsgId === msg.id ? 'Готово' : 'Копировать'}
                       </button>
                     )}
                     {isOwn && (
                       <button
                         type="button"
-                        className="chat-mini-btn"
+                        className="chat-action-btn chat-action-btn--danger"
                         onClick={() => {
                           softDeleteMessage(msg.id);
                           setActiveMsgId(null);
                         }}
                       >
-                        <Trash2 size={13} color="#fca5a5" />
+                        <Trash2 size={15} />
+                        Удалить
                       </button>
                     )}
                   </div>
                 )}
-              </div>
+              </SwipeableMessage>
             );
           })
         )}
@@ -523,9 +546,9 @@ export function ChatSpace() {
 
       {replyTo && (
         <div className="chat-reply-banner">
-          <span>Ответ: {replyTo.content || 'Фото 1:1'}</span>
-          <button type="button" onClick={() => setReplyTo(null)}>
-            <X size={14} />
+          <span>Ответ: {replyTo.content || 'Фото'}</span>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Отменить ответ">
+            <X size={16} />
           </button>
         </div>
       )}
@@ -546,19 +569,9 @@ export function ChatSpace() {
           type="button"
           className="chat-plus-btn"
           onClick={() => fileInputRef.current?.click()}
-          aria-label="Прикрепить квадратное фото"
+          aria-label="Прикрепить фото"
         >
-          <Plus size={19} />
-        </button>
-
-        <button
-          type="button"
-          className="chat-plus-btn"
-          onClick={() => setText((prev) => (prev.startsWith('@spaira') ? prev : `@spaira ${prev}`))}
-          aria-label="Вызвать нейросеть SPAIRA"
-          title="Вызвать @spaira"
-        >
-          <Sparkles size={16} color="#a855f7" />
+          <Plus size={20} />
         </button>
 
         <input
@@ -573,7 +586,7 @@ export function ChatSpace() {
         />
 
         <button type="submit" className="chat-send-btn" disabled={!text.trim() || sending}>
-          <ArrowUp size={18} />
+          <ArrowUp size={20} />
         </button>
       </form>
 
@@ -607,13 +620,13 @@ export function ChatSpace() {
             </button>
             <img
               src={lightboxUrl}
-              alt="Полноэкранное фото"
+              alt="Просмотр фото"
               style={{
                 maxWidth: '100%',
                 maxHeight: '88dvh',
                 borderRadius: 16,
                 transform: `scale(${lightboxZoom})`,
-                transition: 'transform 180ms ease',
+                transition: 'transform 200ms var(--ease-spring)',
                 cursor: lightboxZoom > 1 ? 'zoom-out' : 'zoom-in',
               }}
               onClick={(e) => {

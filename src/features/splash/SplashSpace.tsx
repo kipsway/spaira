@@ -32,13 +32,12 @@ export function SplashSpace({ space, isActive }: SplashSpaceProps) {
             position: 'relative',
             zIndex: 2,
             pointerEvents: 'none',
-            fontSize: '1.375rem',
-            fontWeight: 600,
-            letterSpacing: '0.26em',
+            fontSize: '1.625rem',
+            fontWeight: 800,
+            letterSpacing: '0.16em',
             color: '#ffffff',
-            textShadow: '0 0 28px rgba(168, 85, 247, 0.75)',
             textAlign: 'center',
-            padding: '0 32px',
+            padding: '0 44px',
           }}
         >
           {space.title}

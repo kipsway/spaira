@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, Sparkles } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { ArrowUp } from 'lucide-react';
 import { askSpairaCore } from '@/core/spairaCore';
+import { getAiProviderMeta } from '@/services/aiService';
 import { useAppStore, type AiChatTurn } from '@/store/useAppStore';
 import './AiChatSpace.css';
 
@@ -16,7 +17,15 @@ export function AiChatSpace() {
   const turns = currentSpace ? aiTurnsBySpace[currentSpace.id] || [] : [];
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [hasProvider, setHasProvider] = useState<boolean | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!currentSpace) return;
+    getAiProviderMeta(currentSpace.id)
+      .then((meta) => setHasProvider(Boolean(meta)))
+      .catch(() => setHasProvider(false));
+  }, [currentSpace?.id]);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {
@@ -63,7 +72,10 @@ export function AiChatSpace() {
       appendAiTurn(currentSpace.id, {
         id: `e-${Date.now()}`,
         role: 'assistant',
-        content: err instanceof Error ? err.message : 'Не удалось получить ответ от ИИ',
+        content:
+          err instanceof Error
+            ? err.message
+            : 'Нейросеть не добавлена или недоступна.',
       });
     } finally {
       setLoading(false);
@@ -74,20 +86,19 @@ export function AiChatSpace() {
   return (
     <div className="ai-space">
       <div className="ai-topbar">
-        <div className="ai-pill-header">
-          <Sparkles size={13} color="#a855f7" />
-          <span>SPAIRA Core</span>
-        </div>
+        <span className="ai-title-label">НЕЙРОСЕТЬ</span>
       </div>
 
-      <div ref={listRef} className="ai-messages" data-scroll-container="true">
+      <div ref={listRef} className="ai-messages">
         {turns.length === 0 ? (
           <div className="ai-empty">
-            <Sparkles size={24} color="#a855f7" />
-            <span>
-              Спросите о чём угодно, попросите создать мини-игру, анимацию или запустить игру для
-              всей комнаты.
-            </span>
+            {hasProvider === false ? (
+              <span>
+                Нейросеть не добавлена. Владелец комнаты может подключить её в настройках.
+              </span>
+            ) : (
+              <span>Задайте вопрос, попросите создать игру или анимацию.</span>
+            )}
           </div>
         ) : (
           turns.map((turn) => (
@@ -113,13 +124,13 @@ export function AiChatSpace() {
         <input
           type="text"
           className="ai-input"
-          placeholder="Написать нейросети..."
+          placeholder={hasProvider === false ? 'Нейросеть не добавлена' : 'Сообщение...'}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={loading}
         />
         <button type="submit" className="ai-send-btn" disabled={!input.trim() || loading}>
-          <ArrowUp size={18} />
+          <ArrowUp size={20} />
         </button>
       </form>
     </div>

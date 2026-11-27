@@ -176,8 +176,8 @@ export function AiProviderSettings({ spaceId, isOwner }: AiProviderSettingsProps
         </div>
       )}
 
-      {statusMsg && <div className="ai-settings-status" style={{ color: '#86efac' }}>{statusMsg}</div>}
-      {error && <div className="ai-settings-status" style={{ color: '#fca5a5' }}>{error}</div>}
+      {statusMsg && <div className="ai-settings-status" style={{ color: '#e4e4e7' }}>{statusMsg}</div>}
+      {error && <div className="ai-settings-status" style={{ color: '#f87171' }}>{error}</div>}
 
       <div className="ai-settings-actions">
         <button type="submit" className="ai-settings-save" disabled={loading || !apiKey.trim()}>

@@ -2,7 +2,7 @@
   width: 100%;
   height: 100%;
   background: var(--bg-pure);
-  padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab)) 30px;
+  padding: calc(16px + var(--sat)) 14px calc(16px + var(--sab)) calc(44px + var(--sal));
   overflow-y: auto;
 }
 
@@ -23,23 +23,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 10px;
   padding: 12px;
   color: var(--text-primary);
-  transition: border-color 0.2s ease, transform 0.15s ease;
-}
-
-.arcade-tile:active {
-  transform: scale(0.98);
 }
 
 .arcade-tile--add {
-  border-style: dashed;
-  color: var(--text-muted);
+  background: var(--bg-pure);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
 }
 
 .arcade-tile-title {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
   color: var(--text-secondary);
   text-align: center;
   max-width: 100%;
@@ -57,30 +54,37 @@
   flex-direction: column;
   padding: calc(12px + var(--sat)) 16px calc(16px + var(--sab));
   gap: 12px;
+  animation: springSheetUp 280ms var(--ease-spring);
 }
 
 .arcade-fs-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .arcade-fs-title {
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 800;
   color: #ffffff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .arcade-fs-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .arcade-fs-stage {
@@ -99,13 +103,14 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
+  padding: 12px 14px;
   max-height: 150px;
   overflow-y: auto;
 }
 
 .arcade-lb-title {
   font-size: 0.75rem;
+  font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 6px;
 }
@@ -115,7 +120,7 @@
   align-items: center;
   justify-content: space-between;
   font-size: 0.8125rem;
-  padding: 3px 0;
+  padding: 4px 0;
   color: var(--text-primary);
 }
 
@@ -123,7 +128,7 @@
   position: fixed;
   inset: 0;
   z-index: 230;
-  background: rgba(0, 0, 0, 0.88);
+  background: rgba(0, 0, 0, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -140,4 +145,5 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  animation: springModalPop 280ms var(--ease-spring);
 }

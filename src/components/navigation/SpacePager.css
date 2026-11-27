@@ -4,12 +4,23 @@
   height: 100dvh;
   overflow: hidden;
   background-color: var(--bg-pure);
-  touch-action: pan-x;
+}
+
+/* Dedicated left-side swipe rail around the 5 indicator dots */
+.space-left-rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(44px + var(--sal));
+  z-index: 60;
+  touch-action: none;
+  background: transparent;
 }
 
 .space-pager-track {
   width: 100%;
-  height: 300dvh;
+  height: 500dvh;
   will-change: transform;
 }
 

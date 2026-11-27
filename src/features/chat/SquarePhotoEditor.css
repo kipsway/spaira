@@ -30,11 +30,11 @@
 .photo-editor-send-btn {
   height: 38px;
   padding: 0 18px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--accent-violet), var(--accent-primary));
-  color: #ffffff;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: #000000;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 800;
 }
 
 .photo-editor-stage {

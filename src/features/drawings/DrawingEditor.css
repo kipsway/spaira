@@ -38,13 +38,13 @@
 }
 
 .draw-editor-save {
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, var(--accent-violet), var(--accent-primary));
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: #000000;
+  font-size: 0.875rem;
+  font-weight: 800;
 }
 
 .draw-editor-stage {
@@ -101,8 +101,8 @@
 }
 
 .draw-tool-btn--active {
-  border-color: var(--border-active);
-  background: rgba(168, 85, 247, 0.18);
+  border-color: #ffffff;
+  background: var(--bg-elevated);
   color: #ffffff;
 }
 
