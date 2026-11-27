@@ -149,14 +149,14 @@ export function SpacesShell() {
         </button>
       )}
 
-      {!isGestureLocked && (
-        <SpaceIndicator activeIndex={activeSpaceIndex} onSelect={setActiveSpaceIndex} />
-      )}
       <SpacePager
         activeIndex={activeSpaceIndex}
         isLocked={isGestureLocked}
         onChangeIndex={setActiveSpaceIndex}
         renderSpace={renderSpace}
+        leftRailOverlay={
+          <SpaceIndicator activeIndex={activeSpaceIndex} onSelect={setActiveSpaceIndex} />
+        }
       />
     </div>
   );

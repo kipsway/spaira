@@ -7,6 +7,7 @@ interface SpacePagerProps {
   isLocked: boolean;
   onChangeIndex: (next: SpaceIndex) => void;
   renderSpace: (index: SpaceIndex) => ReactNode;
+  leftRailOverlay?: ReactNode;
 }
 
 const SPACES: SpaceIndex[] = [1, 2, 3, 4, 5];
@@ -22,6 +23,7 @@ export function SpacePager({
   isLocked,
   onChangeIndex,
   renderSpace,
+  leftRailOverlay,
 }: SpacePagerProps) {
   const [dragY, setDragY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -98,8 +100,9 @@ export function SpacePager({
           onPointerMove={handleRailPointerMove}
           onPointerUp={handleRailPointerUp}
           onPointerCancel={handleRailPointerUp}
-          aria-hidden="true"
-        />
+        >
+          {leftRailOverlay}
+        </div>
       )}
 
       <div
