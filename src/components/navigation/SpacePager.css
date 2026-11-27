@@ -12,8 +12,8 @@
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: calc(64px + var(--sal));
-  height: 260px;
+  width: calc(112px + var(--sal));
+  height: 300px;
   z-index: 60;
   touch-action: none;
   background: transparent;

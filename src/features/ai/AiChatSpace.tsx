@@ -21,11 +21,11 @@ export function AiChatSpace() {
   const listRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!currentSpace) return;
+    if (!currentSpace || activeSpaceIndex !== 4) return;
     getAiProviderMeta(currentSpace.id)
       .then((meta) => setHasProvider(Boolean(meta)))
       .catch(() => setHasProvider(false));
-  }, [currentSpace?.id]);
+  }, [currentSpace?.id, activeSpaceIndex]);
 
   const scrollToBottom = () => {
     requestAnimationFrame(() => {

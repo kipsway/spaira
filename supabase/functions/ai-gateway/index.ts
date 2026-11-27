@@ -89,6 +89,15 @@ interface ProviderCallParams {
   messages: { role: 'user' | 'assistant'; content: string }[];
 }
 
+async function parseJsonSafe(res: Response) {
+  const raw = await res.text();
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return { error: { message: raw.slice(0, 200) || `HTTP ${res.status}` } };
+  }
+}
+
 async function callUpstreamProvider(p: ProviderCallParams): Promise<{
   text: string;
   inputTokens: number;
@@ -110,7 +119,7 @@ async function callUpstreamProvider(p: ProviderCallParams): Promise<{
       }),
     });
 
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.error?.message || `Anthropic error ${res.status}`);
     return {
       text: data.content?.[0]?.text || '',
@@ -136,7 +145,7 @@ async function callUpstreamProvider(p: ProviderCallParams): Promise<{
       }),
     });
 
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.error?.message || `Gemini error ${res.status}`);
     return {
       text: data.candidates?.[0]?.content?.parts?.[0]?.text || '',
@@ -164,7 +173,7 @@ async function callUpstreamProvider(p: ProviderCallParams): Promise<{
     }),
   });
 
-  const data = await res.json();
+  const data = await parseJsonSafe(res);
   if (!res.ok) throw new Error(data.error?.message || `Provider error ${res.status}`);
   return {
     text: data.choices?.[0]?.message?.content || '',
