@@ -33,10 +33,33 @@ export function LobbyHub({ initialInviteCode }: LobbyHubProps) {
   }, [user]);
 
   useEffect(() => {
-    if (initialInviteCode && user && isSupabaseConfigured) {
-      setInviteCode(initialInviteCode);
-    }
-  }, [initialInviteCode, user]);
+    if (!initialInviteCode || !user || !isSupabaseConfigured) return;
+    setInviteCode(initialInviteCode);
+    // Auto-join when arriving via an invite link after authentication
+    setLoading(true);
+    setError(null);
+    joinSpaceByCode({
+      code: initialInviteCode,
+      userId: user.id,
+      profile,
+    })
+      .then(({ space, members }) => {
+        if (window.location.search.includes('invite=')) {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('invite');
+          window.history.replaceState({}, '', url.toString());
+        }
+        setCurrentSpace(space);
+        setMembers(members);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : 'Не удалось войти по приглашению');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialInviteCode, user?.id]);
 
   const handleOpenSpace = async (space: Space) => {
     setError(null);

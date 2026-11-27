@@ -7,6 +7,7 @@ import { ChatSpace } from '@/features/chat/ChatSpace';
 import { DrawingSpace } from '@/features/drawings/DrawingSpace';
 import { SplashSpace } from '@/features/splash/SplashSpace';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { fetchSpaceMembers } from '@/services/spaceService';
 import { useAppStore } from '@/store/useAppStore';
 import type { Message, Space, SpaceIndex } from '@/types/database';
 
@@ -25,21 +26,38 @@ export function SpacesShell() {
 
   const [toast, setToast] = useState<string | null>(null);
 
-  // Sync space updates & subtle in-app notifications when away from chat
+  // Sync space metadata, members list (joins/kicks/updates), and in-app notifications in real time
   useEffect(() => {
     if (!currentSpace || !isSupabaseConfigured) return;
 
-    const myMember = members.find((m) => m.user_id === user?.id);
+    const spaceId = currentSpace.id;
+
+    const syncMembers = () => {
+      fetchSpaceMembers(spaceId)
+        .then((fresh) => {
+          // If current user was kicked/removed from the space, exit cleanly
+          if (user && !fresh.some((m) => m.user_id === user.id)) {
+            setCurrentSpace(null);
+            setMembers([]);
+            return;
+          }
+          setMembers(fresh);
+        })
+        .catch(console.error);
+    };
+
+    // Initial sync on mount
+    syncMembers();
 
     const channel = supabase
-      .channel(`space-meta:${currentSpace.id}`)
+      .channel(`space-meta:${spaceId}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'spaces',
-          filter: `id=eq.${currentSpace.id}`,
+          filter: `id=eq.${spaceId}`,
         },
         (payload) => {
           if (payload.eventType === 'DELETE') {
@@ -53,17 +71,34 @@ export function SpacesShell() {
       .on(
         'postgres_changes',
         {
+          event: '*',
+          schema: 'public',
+          table: 'members',
+          filter: `space_id=eq.${spaceId}`,
+        },
+        () => {
+          syncMembers();
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: `space_id=eq.${currentSpace.id}`,
+          filter: `space_id=eq.${spaceId}`,
         },
         (payload) => {
           const msg = payload.new as Message;
+          const myMember = useAppStore
+            .getState()
+            .members.find((m) => m.user_id === user?.id);
           if (msg.sender_id === myMember?.id) return;
           if (activeSpaceIndex !== 2 && activeSpaceIndex !== 1) {
-            const author = members.find((m) => m.id === msg.sender_id)?.nickname || 'Чат';
-            const preview = msg.content ? msg.content.slice(0, 42) : 'Новое фото';
+            const author =
+              useAppStore.getState().members.find((m) => m.id === msg.sender_id)?.nickname ||
+              'Чат';
+            const preview = msg.content ? msg.content.slice(0, 42) : 'Новое медиа';
             setToast(`${author}: ${preview}`);
             window.setTimeout(() => setToast(null), 3200);
           }
@@ -71,10 +106,22 @@ export function SpacesShell() {
       )
       .subscribe();
 
+    // Re-sync members when returning to the app/tab on mobile
+    const handleVisibility = () => {
+      if (!document.hidden) syncMembers();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', syncMembers);
+
     return () => {
       supabase.removeChannel(channel);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', syncMembers);
     };
-  }, [currentSpace?.id, activeSpaceIndex, members, user?.id, setCurrentSpace, setMembers]);
+  }, [currentSpace?.id, activeSpaceIndex, user?.id, setCurrentSpace, setMembers]);
+
+  // Keep unused members reference clean if needed
+  void members;
 
   const renderSpace = useCallback(
     (index: SpaceIndex) => {
@@ -109,14 +156,14 @@ export function SpacesShell() {
             zIndex: 300,
             padding: '4px 12px',
             borderRadius: 9999,
-            background: 'rgba(239, 68, 68, 0.18)',
-            border: '1px solid rgba(239, 68, 68, 0.45)',
-            color: '#fca5a5',
+            background: 'rgba(248, 113, 113, 0.16)',
+            border: '1px solid rgba(248, 113, 113, 0.45)',
+            color: '#f87171',
             fontSize: '0.75rem',
             pointerEvents: 'none',
           }}
         >
-          Нет сети · офлайн-очередь активна
+          Нет сети · офлайн-очередь
         </div>
       )}
 
@@ -133,10 +180,10 @@ export function SpacesShell() {
             left: '50%',
             transform: 'translateX(-50%)',
             zIndex: 290,
-            padding: '6px 14px',
-            borderRadius: 9999,
-            background: 'rgba(16, 16, 18, 0.94)',
-            border: '1px solid rgba(255, 255, 255, 0.16)',
+            padding: '8px 14px',
+            borderRadius: 14,
+            background: 'rgba(17, 17, 20, 0.94)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
             color: '#ffffff',
             fontSize: '0.75rem',
             maxWidth: '82vw',

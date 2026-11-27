@@ -180,24 +180,37 @@ export function ChatSpace() {
   useEffect(() => {
     if (!currentSpace || !isSupabaseConfigured) return;
 
-    fetchMessages(currentSpace.id)
-      .then(async (msgs) => {
-        setMessages(msgs);
-        const rx = await fetchReactionsForMessages(msgs.map((m) => m.id));
-        setReactions(rx);
-        scrollToBottom();
-      })
-      .catch(console.error);
+    const spaceId = currentSpace.id;
+
+    const syncLatest = () => {
+      fetchMessages(spaceId)
+        .then(async (msgs) => {
+          setMessages((prev) => {
+            const pending = prev.filter((m) => m.id.startsWith('temp-'));
+            const merged = [...msgs];
+            for (const p of pending) {
+              if (!merged.some((m) => m.id === p.id)) merged.push(p);
+            }
+            return merged;
+          });
+          const rx = await fetchReactionsForMessages(msgs.map((m) => m.id));
+          setReactions(rx);
+        })
+        .catch(console.error);
+    };
+
+    syncLatest();
+    scrollToBottom();
 
     const channel = supabase
-      .channel(`space-chat:${currentSpace.id}`)
+      .channel(`space-chat:${spaceId}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
           table: 'messages',
-          filter: `space_id=eq.${currentSpace.id}`,
+          filter: `space_id=eq.${spaceId}`,
         },
         (payload) => {
           if (payload.eventType === 'INSERT') {
@@ -233,12 +246,25 @@ export function ChatSpace() {
           setTypingUsers((prev) => prev.filter((n) => n !== nickname));
         }, 2200);
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') {
+          syncLatest();
+        }
+      });
 
     channelRef.current = channel;
+
+    const handleVisibility = () => {
+      if (!document.hidden) syncLatest();
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('focus', syncLatest);
+
     return () => {
       supabase.removeChannel(channel);
       channelRef.current = null;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('focus', syncLatest);
     };
   }, [currentSpace?.id, myMember?.id]);
 
