@@ -24,6 +24,20 @@ async function invokeGateway<T>(payload: Record<string, unknown>): Promise<T> {
   });
 
   if (error) {
+    // Extract real server JSON error from FunctionsHttpError context if available
+    const ctx = (error as { context?: Response }).context;
+    if (ctx && typeof ctx.json === 'function') {
+      try {
+        const errBody = (await ctx.json()) as { error?: string };
+        if (errBody?.error) {
+          throw new Error(errBody.error);
+        }
+      } catch (inner) {
+        if (inner instanceof Error && inner.message !== 'Unexpected end of JSON input') {
+          throw inner;
+        }
+      }
+    }
     throw new Error(error.message || 'Ошибка соединения с AI-шлюзом');
   }
   if (data && typeof data === 'object' && 'error' in data && data.error) {
