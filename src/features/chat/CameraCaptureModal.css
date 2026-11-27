@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: calc(16px + var(--sat)) 16px calc(24px + var(--sab));
+  padding: calc(var(--space-y) + var(--sat)) var(--space-x) calc(24px + var(--sab)) var(--space-x);
   animation: springModalPop 260ms var(--ease-spring);
 }
 
@@ -23,8 +23,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
+  height: var(--ctrl-h-sm);
+  padding: 0 14px;
+  border-radius: var(--ctrl-radius);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   font-size: 0.8125rem;
@@ -40,6 +41,11 @@
   animation: recBlink 1s ease-in-out infinite;
 }
 
+.camera-rec-dot--paused {
+  animation: none;
+  background: #a1a1aa;
+}
+
 @keyframes recBlink {
   0%, 100% {
     opacity: 1;
@@ -50,10 +56,10 @@
 }
 
 .camera-icon-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--bg-surface);
+  width: var(--ctrl-h-sm);
+  height: var(--ctrl-h-sm);
+  border-radius: var(--ctrl-radius);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: #ffffff;
   display: flex;
@@ -87,9 +93,26 @@
   gap: 20px;
 }
 
+.camera-ctrl-btn {
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  border-radius: var(--ctrl-radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.camera-ctrl-btn--danger {
+  border-color: rgba(248, 113, 113, 0.35);
+  color: var(--danger);
+}
+
 .camera-shutter {
-  width: 72px;
-  height: 72px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   background: #ffffff;
   border: 4px solid rgba(255, 255, 255, 0.35);

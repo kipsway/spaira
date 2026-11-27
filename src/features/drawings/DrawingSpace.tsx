@@ -109,7 +109,7 @@ export function DrawingSpace() {
       supabase.removeChannel(strokeChannel);
       broadcastChannelRef.current = null;
     };
-  }, [currentSpace?.id, myMember?.id]);
+  }, [currentSpace?.id, myMember?.id, members.length]);
 
   // Prune stale remote cursors every 600ms
   useEffect(() => {

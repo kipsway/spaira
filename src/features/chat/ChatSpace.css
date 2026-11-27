@@ -384,6 +384,51 @@
   padding: 20px;
 }
 
+.chat-photo-wrap,
+.chat-gallery-wrap,
+.chat-video-square-wrap {
+  position: relative;
+}
+
+.chat-media-more-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.chat-delete-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 270;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.chat-delete-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: #0d0d0f;
+  border-top: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  padding: var(--space-x) var(--space-x) calc(22px + var(--sab));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+  animation: springSheetUp 260ms var(--ease-spring);
+}
+
 .chat-lightbox-close {
   position: absolute;
   top: calc(var(--space-y) + var(--sat));

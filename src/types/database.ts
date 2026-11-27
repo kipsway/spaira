@@ -57,6 +57,7 @@ export interface Message {
   reply_to_id: string | null;
   created_at: string;
   is_deleted: boolean;
+  hidden_for?: string[];
 }
 
 export interface Drawing {

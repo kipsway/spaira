@@ -75,12 +75,17 @@ export async function sendMessage(params: {
   return data as Message;
 }
 
-export async function softDeleteMessage(messageId: string): Promise<void> {
-  const { error } = await supabase
-    .from('messages')
-    .update({ is_deleted: true, content: null, media_url: null })
-    .eq('id', messageId);
+export async function deleteMessageForMe(messageId: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_message_for_me', {
+    p_message_id: messageId,
+  });
+  if (error) throw new Error(error.message);
+}
 
+export async function deleteMessageForAll(messageId: string): Promise<void> {
+  const { error } = await supabase.rpc('delete_message_for_all', {
+    p_message_id: messageId,
+  });
   if (error) throw new Error(error.message);
 }
 
