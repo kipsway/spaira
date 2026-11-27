@@ -30,6 +30,7 @@ export function SpacePager({
 
   const startYRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(0);
+  const capturedRef = useRef<boolean>(false);
 
   const goNext = useCallback(() => {
     onChangeIndex(wrapSpaceIndex(activeIndex + 1));
@@ -60,9 +61,9 @@ export function SpacePager({
 
   const handleRailPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isLocked) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
     startYRef.current = e.clientY;
     startTimeRef.current = Date.now();
+    capturedRef.current = false;
     setIsDragging(true);
     setDragY(0);
   };
@@ -70,7 +71,17 @@ export function SpacePager({
   const handleRailPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || startYRef.current === null || isLocked) return;
     const dy = e.clientY - startYRef.current;
-    setDragY(dy * 0.65);
+    if (!capturedRef.current && Math.abs(dy) > 6) {
+      capturedRef.current = true;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer already released
+      }
+    }
+    if (capturedRef.current) {
+      setDragY(dy * 0.65);
+    }
   };
 
   const handleRailPointerUp = () => {
@@ -78,12 +89,13 @@ export function SpacePager({
     const elapsed = Math.max(1, Date.now() - startTimeRef.current);
     const velocity = Math.abs(dragY) / elapsed;
 
-    if (Math.abs(dragY) > 42 || (Math.abs(dragY) > 18 && velocity > 0.3)) {
+    if (capturedRef.current && (Math.abs(dragY) > 42 || (Math.abs(dragY) > 18 && velocity > 0.3))) {
       if (dragY < 0) goNext();
       else goPrev();
     }
 
     startYRef.current = null;
+    capturedRef.current = false;
     setIsDragging(false);
     setDragY(0);
   };

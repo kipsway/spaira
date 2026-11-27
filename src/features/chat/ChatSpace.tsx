@@ -257,13 +257,18 @@ export function ChatSpace() {
     const handleVisibility = () => {
       if (!document.hidden) syncLatest();
     };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveMsgId(null);
+    };
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('focus', syncLatest);
 
     return () => {
       supabase.removeChannel(channel);
       channelRef.current = null;
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('focus', syncLatest);
     };
   }, [currentSpace?.id, myMember?.id]);
@@ -603,6 +608,7 @@ export function ChatSpace() {
       <div
         ref={listRef}
         className="chat-messages"
+        onClick={() => setActiveMsgId(null)}
         onScroll={async (e) => {
           const el = e.currentTarget;
           if (
@@ -730,7 +736,10 @@ export function ChatSpace() {
                     className={`chat-msg-bubble ${
                       isOwn ? 'chat-msg-bubble--own' : 'chat-msg-bubble--other'
                     }`}
-                    onClick={() => setActiveMsgId((prev) => (prev === msg.id ? null : msg.id))}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveMsgId((prev) => (prev === msg.id ? null : msg.id));
+                    }}
                   >
                     {repliedMsg && (
                       <div className="chat-reply-preview">{repliedMsg.content || 'Медиа'}</div>
@@ -757,7 +766,11 @@ export function ChatSpace() {
                 )}
 
                 {activeMsgId === msg.id && !msg.is_deleted && (
-                  <div id={`chat-actions-${msg.id}`} className="chat-actions-bar">
+                  <div
+                    id={`chat-actions-${msg.id}`}
+                    className="chat-actions-bar"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {QUICK_EMOJIS.map((em) => (
                       <button
                         key={em}
