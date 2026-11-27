@@ -240,7 +240,7 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
             <button
               type="button"
               className="settings-btn-chip"
-              style={{ height: 44, borderRadius: 14 }}
+              style={{ height: 'var(--ctrl-h)', width: '100%' }}
               onClick={() => {
                 setCurrentSpace(null);
                 setMembers([]);
@@ -256,7 +256,7 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
 
             {isOwner && (
               <button type="button" className="settings-danger-btn" onClick={handleDeleteRoom}>
-                <Trash2 size={14} />
+                <Trash2 size={15} />
                 {confirmDelete ? 'Нажмите ещё раз для удаления' : 'Удалить комнату'}
               </button>
             )}
@@ -264,7 +264,7 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
             <button
               type="button"
               className="settings-btn-chip"
-              style={{ height: 42, color: '#71717a' }}
+              style={{ height: 'var(--ctrl-h)', width: '100%', color: '#71717a' }}
               onClick={handleSignOut}
             >
               Выйти из аккаунта

@@ -2,21 +2,21 @@
   width: 100%;
   height: 100%;
   background: var(--bg-pure);
-  padding: calc(16px + var(--sat)) 14px calc(16px + var(--sab)) calc(44px + var(--sal));
+  padding: calc(var(--space-y) + var(--sat)) var(--space-x) calc(var(--space-y) + var(--sab)) var(--space-x);
   overflow-y: auto;
 }
 
 .draw-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--gap-md);
   max-width: 520px;
   margin: 0 auto;
 }
 
 .draw-tile {
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
@@ -51,8 +51,8 @@
 
 .draw-tile-presence {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -91,16 +91,16 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: var(--space-x);
 }
 
 .draw-viewer-close {
   position: absolute;
-  top: calc(14px + var(--sat));
-  right: 16px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  top: calc(var(--space-y) + var(--sat));
+  right: var(--space-x);
+  width: var(--ctrl-h-sm);
+  height: var(--ctrl-h-sm);
+  border-radius: var(--ctrl-radius);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   display: flex;
@@ -110,7 +110,7 @@
 }
 
 .draw-viewer-author {
-  margin-top: 14px;
+  margin-top: var(--gap-md);
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--text-secondary);

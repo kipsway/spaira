@@ -14,12 +14,12 @@
   max-height: 88dvh;
   background: #09090b;
   border-top: 1px solid var(--border-subtle);
-  border-radius: 24px 24px 0 0;
-  padding: 18px 18px calc(24px + var(--sab));
+  border-radius: var(--card-radius) var(--card-radius) 0 0;
+  padding: var(--space-x) var(--space-x) calc(24px + var(--sab));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--gap-lg);
   animation: springSheetUp 300ms var(--ease-spring);
 }
 
@@ -27,7 +27,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--gap-md);
 }
 
 .settings-title {
@@ -43,8 +43,8 @@
 .settings-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
+  gap: var(--gap-sm);
+  padding-top: var(--space-x);
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -60,7 +60,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--gap-sm);
   flex-wrap: wrap;
 }
 
@@ -68,15 +68,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
+  min-height: var(--ctrl-h-sm);
   font-size: 0.9375rem;
   color: var(--text-primary);
 }
 
 .settings-btn-chip {
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
+  height: var(--ctrl-h-sm);
+  padding: 0 14px;
+  border-radius: var(--ctrl-radius);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
@@ -96,10 +96,10 @@
 
 .settings-danger-btn {
   width: 100%;
-  height: 44px;
-  border-radius: var(--radius-md);
-  background: rgba(248, 113, 113, 0.1);
-  border: 1px solid rgba(248, 113, 113, 0.25);
+  height: var(--ctrl-h);
+  border-radius: var(--ctrl-radius);
+  background: var(--bg-elevated);
+  border: 1px solid rgba(248, 113, 113, 0.35);
   color: var(--danger);
   font-size: 0.875rem;
   font-weight: 700;

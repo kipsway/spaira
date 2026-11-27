@@ -2,21 +2,21 @@
   width: 100%;
   height: 100%;
   background: var(--bg-pure);
-  padding: calc(16px + var(--sat)) 14px calc(16px + var(--sab)) calc(44px + var(--sal));
+  padding: calc(var(--space-y) + var(--sat)) var(--space-x) calc(var(--space-y) + var(--sab)) var(--space-x);
   overflow-y: auto;
 }
 
 .arcade-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--gap-md);
   max-width: 520px;
   margin: 0 auto;
 }
 
 .arcade-tile {
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-lg);
+  border-radius: var(--card-radius);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   display: flex;
@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  padding: 12px;
+  padding: var(--gap-md);
   color: var(--text-primary);
 }
 
@@ -52,8 +52,8 @@
   background: #000000;
   display: flex;
   flex-direction: column;
-  padding: calc(12px + var(--sat)) 16px calc(16px + var(--sab));
-  gap: 12px;
+  padding: calc(var(--space-y) + var(--sat)) var(--space-x) calc(var(--space-y) + var(--sab)) var(--space-x);
+  gap: var(--gap-md);
   animation: springSheetUp 280ms var(--ease-spring);
 }
 
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--gap-sm);
 }
 
 .arcade-fs-title {
@@ -75,9 +75,9 @@
 }
 
 .arcade-fs-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
+  width: var(--ctrl-h-sm);
+  height: var(--ctrl-h-sm);
+  border-radius: var(--ctrl-radius);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: #ffffff;
@@ -91,7 +91,7 @@
   flex: 1;
   min-height: 0;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--card-radius);
   background: #050507;
   display: flex;
   align-items: center;
@@ -102,7 +102,7 @@
 .arcade-leaderboard {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--ctrl-radius);
   padding: 12px 14px;
   max-height: 150px;
   overflow-y: auto;
@@ -132,7 +132,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: var(--space-x);
 }
 
 .arcade-create-card {
@@ -140,10 +140,10 @@
   max-width: 360px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 18px;
+  border-radius: var(--card-radius);
+  padding: var(--space-x);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gap-md);
   animation: springModalPop 280ms var(--ease-spring);
 }

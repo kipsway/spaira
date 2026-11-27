@@ -4,22 +4,22 @@
   background: var(--bg-pure);
   display: flex;
   flex-direction: column;
-  padding: calc(12px + var(--sat)) 14px calc(12px + var(--sab)) 14px;
+  padding: calc(var(--space-y) + var(--sat)) var(--space-x) calc(var(--space-y) + var(--sab)) var(--space-x);
 }
 
 .ai-topbar {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  height: 36px;
-  margin-bottom: 6px;
+  height: var(--ctrl-h-sm);
+  margin-bottom: var(--gap-sm);
 }
 
 .ai-title-label {
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
 }
 
 .ai-messages {
@@ -27,8 +27,8 @@
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 8px 2px 14px;
+  gap: var(--gap-md);
+  padding: 6px 2px var(--gap-md);
   min-height: 0;
 }
 
@@ -38,7 +38,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-sm);
   color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 600;
@@ -47,7 +47,7 @@
 }
 
 .ai-msg {
-  max-width: 86%;
+  max-width: 84%;
   padding: 10px 14px;
   border-radius: 18px;
   font-size: 0.9375rem;
@@ -82,16 +82,16 @@
 .ai-input-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-sm);
 }
 
 .ai-input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: var(--ctrl-h);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  border-radius: var(--ctrl-radius);
   padding: 0 14px;
   font-size: 0.9375rem;
   color: var(--text-primary);
@@ -104,9 +104,9 @@
 }
 
 .ai-send-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  border-radius: var(--ctrl-radius);
   background: #ffffff;
   display: flex;
   align-items: center;

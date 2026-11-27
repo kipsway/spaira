@@ -5,26 +5,26 @@
   background: #000000;
   display: flex;
   flex-direction: column;
-  padding: calc(10px + var(--sat)) 14px calc(14px + var(--sab));
+  padding: calc(var(--space-y) + var(--sat)) var(--space-x) calc(var(--space-y) + var(--sab)) var(--space-x);
 }
 
 .draw-editor-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: var(--gap-md);
 }
 
 .draw-editor-btn-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-sm);
 }
 
 .draw-editor-icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: var(--ctrl-h-sm);
+  height: var(--ctrl-h-sm);
+  border-radius: var(--ctrl-radius);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   display: flex;
@@ -38,9 +38,9 @@
 }
 
 .draw-editor-save {
-  height: 38px;
+  height: var(--ctrl-h-sm);
   padding: 0 18px;
-  border-radius: var(--radius-md);
+  border-radius: var(--ctrl-radius);
   background: #ffffff;
   color: #000000;
   font-size: 0.875rem;
@@ -58,7 +58,7 @@
 .draw-canvas-box {
   width: min(100%, 400px);
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-md);
+  border-radius: var(--card-radius);
   border: 1px solid var(--border-subtle);
   overflow: hidden;
   background: #050507;
@@ -73,24 +73,24 @@
 }
 
 .draw-toolbar {
-  margin-top: 12px;
+  margin-top: var(--gap-md);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--gap-md);
 }
 
 .draw-tools-scroll {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--gap-sm);
   overflow-x: auto;
   padding-bottom: 2px;
 }
 
 .draw-tool-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: var(--ctrl-h-sm);
+  height: var(--ctrl-h-sm);
+  border-radius: var(--ctrl-radius);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
@@ -110,14 +110,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--gap-md);
 }
 
 .draw-slider-item {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-sm);
   font-size: 0.75rem;
   color: var(--text-muted);
 }
@@ -126,12 +126,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--gap-sm);
 }
 
 .draw-color-chip {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 2px solid transparent;
   flex-shrink: 0;

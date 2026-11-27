@@ -2,10 +2,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 9px 14px;
-  margin-bottom: 6px;
-  border-radius: var(--radius-md);
+  gap: var(--gap-sm);
+  height: var(--ctrl-h-sm);
+  padding: 0 14px;
+  margin-bottom: var(--gap-sm);
+  border-radius: var(--ctrl-radius);
   background: var(--bg-surface);
   border: 1px solid var(--border-strong);
   color: #ffffff;
@@ -17,7 +18,7 @@
 .game-capsule-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--gap-sm);
   min-width: 0;
 }
 
@@ -35,7 +36,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: var(--space-x);
 }
 
 .game-modal-card {
@@ -45,11 +46,11 @@
   overflow-y: auto;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 18px;
+  border-radius: var(--card-radius);
+  padding: var(--space-x);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--gap-md);
   animation: springModalPop 300ms var(--ease-spring);
 }
 
@@ -62,7 +63,7 @@
 .game-role-box {
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border-radius: var(--ctrl-radius);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -72,16 +73,16 @@
 .game-players-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--gap-sm);
 }
 
 .game-player-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
+  height: var(--ctrl-h);
+  padding: 0 14px;
+  border-radius: var(--ctrl-radius);
   background: var(--bg-pure);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);

@@ -1,9 +1,9 @@
 .ai-settings-card {
-  padding-top: 16px;
+  padding-top: var(--space-x);
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--gap-sm);
 }
 
 .ai-settings-title {
@@ -18,16 +18,17 @@
 .ai-settings-chips {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
+  gap: var(--gap-sm);
 }
 
 .ai-settings-chip {
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
+  height: var(--ctrl-h-sm);
+  border-radius: var(--ctrl-radius);
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-size: 0.8125rem;
+  font-weight: 700;
 }
 
 .ai-settings-chip--active {
@@ -38,11 +39,11 @@
 
 .ai-settings-input {
   width: 100%;
-  height: 44px;
+  height: var(--ctrl-h);
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 0 12px;
+  border-radius: var(--ctrl-radius);
+  padding: 0 14px;
   font-size: 0.875rem;
   color: var(--text-primary);
   outline: none;
@@ -55,15 +56,15 @@
 
 .ai-settings-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--gap-sm);
   flex-wrap: wrap;
 }
 
 .ai-settings-save {
   flex: 1;
-  min-width: 110px;
-  height: 42px;
-  border-radius: var(--radius-md);
+  min-width: 120px;
+  height: var(--ctrl-h);
+  border-radius: var(--ctrl-radius);
   background: #ffffff;
   color: #000000;
   font-size: 0.875rem;
@@ -75,13 +76,14 @@
 }
 
 .ai-settings-verify {
-  height: 42px;
-  padding: 0 14px;
-  border-radius: var(--radius-md);
+  height: var(--ctrl-h);
+  padding: 0 16px;
+  border-radius: var(--ctrl-radius);
   background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .ai-settings-status {

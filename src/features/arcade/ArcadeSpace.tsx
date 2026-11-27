@@ -370,7 +370,7 @@ export function ArcadeSpace() {
             <button
               type="submit"
               className="auth-submit"
-              style={{ height: 42 }}
+              style={{ marginTop: 0 }}
               disabled={creating || !promptInput.trim()}
             >
               {creating ? 'Создаю...' : 'Сгенерировать'}

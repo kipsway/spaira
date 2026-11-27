@@ -1,14 +1,14 @@
 :root {
   /* Monochrome AMOLED Palette (Black / Graphite / White) */
   --bg-pure: #000000;
-  --bg-surface: #101012;
-  --bg-elevated: #1a1a1e;
-  --bg-hover: #242429;
-  --bg-glass: rgba(16, 16, 18, 0.88);
+  --bg-surface: #111114;
+  --bg-elevated: #19191d;
+  --bg-hover: #222228;
+  --bg-glass: rgba(17, 17, 20, 0.92);
 
   /* Hairline Borders */
   --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.22);
   --border-active: #ffffff;
 
   /* Text */
@@ -32,14 +32,24 @@
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
 
-  /* Radii */
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  /* Unified Spacing & Control Tokens */
+  --space-x: 16px;
+  --space-y: 14px;
+  --gap-sm: 8px;
+  --gap-md: 12px;
+  --gap-lg: 20px;
+
+  --ctrl-h: 48px;
+  --ctrl-h-sm: 40px;
+  --ctrl-radius: 14px;
+  --card-radius: 20px;
+  --radius-sm: 14px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-pill: 9999px;
 
   /* Real Spring Physics Curves */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.45, 0.64, 1);
-  --duration-space: 360ms;
+  --duration-space: 340ms;
 }
