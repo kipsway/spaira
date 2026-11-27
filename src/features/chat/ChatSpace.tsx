@@ -254,6 +254,14 @@ export function ChatSpace() {
   }, [cameraMode]);
 
   useEffect(() => {
+    if (!activeMsgId) return;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`chat-actions-${activeMsgId}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }, [activeMsgId]);
+
+  useEffect(() => {
     setGestureLocked(
       Boolean(
         pendingPhoto ||
@@ -723,7 +731,7 @@ export function ChatSpace() {
                 )}
 
                 {activeMsgId === msg.id && !msg.is_deleted && (
-                  <div className="chat-actions-bar">
+                  <div id={`chat-actions-${msg.id}`} className="chat-actions-bar">
                     {QUICK_EMOJIS.map((em) => (
                       <button
                         key={em}
