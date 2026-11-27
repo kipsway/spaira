@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Brush, Crop, RotateCw, Sparkles, Type, Undo2, X } from 'lucide-react';
+import { Portal } from '@/components/Portal';
 import './SquarePhotoEditor.css';
 
 export type PhotoFilter =
@@ -193,7 +194,8 @@ export function SquarePhotoEditor({ file, onCancel, onConfirm }: SquarePhotoEdit
   };
 
   return (
-    <div className="photo-editor-overlay">
+    <Portal>
+      <div className="photo-editor-overlay">
       <div className="photo-editor-top">
         <button type="button" className="photo-editor-icon-btn" onClick={onCancel} aria-label="Отмена">
           <X size={18} />
@@ -343,5 +345,6 @@ export function SquarePhotoEditor({ file, onCancel, onConfirm }: SquarePhotoEdit
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Brush, Users, X } from 'lucide-react';
+import { Portal } from '@/components/Portal';
 import {
   DrawingEditor,
   type LiveStrokeSegment,
@@ -305,32 +306,34 @@ export function DrawingSpace() {
       )}
 
       {viewingDrawing && (
-        <div className="draw-viewer-overlay" onClick={() => setViewingDrawing(null)}>
-          <button
-            type="button"
-            className="draw-viewer-close"
-            onClick={() => setViewingDrawing(null)}
-            aria-label="Закрыть просмотр"
-          >
-            <X size={20} />
-          </button>
-          {viewingDrawing.image_url ? (
-            <img
-              src={viewingDrawing.image_url}
-              alt=""
-              style={{
-                width: 'min(90vw, 420px)',
-                aspectRatio: '1 / 1',
-                borderRadius: 18,
-                objectFit: 'cover',
-              }}
-              onClick={(e) => e.stopPropagation()}
-            />
-          ) : (
-            <div style={{ color: '#71717a', fontSize: '0.875rem' }}>Пока пусто</div>
-          )}
-          <div className="draw-viewer-author">{getAuthorName(viewingDrawing.author_id)}</div>
-        </div>
+        <Portal>
+          <div className="draw-viewer-overlay" onClick={() => setViewingDrawing(null)}>
+            <button
+              type="button"
+              className="draw-viewer-close"
+              onClick={() => setViewingDrawing(null)}
+              aria-label="Закрыть просмотр"
+            >
+              <X size={20} />
+            </button>
+            {viewingDrawing.image_url ? (
+              <img
+                src={viewingDrawing.image_url}
+                alt=""
+                style={{
+                  width: 'min(90vw, 420px)',
+                  aspectRatio: '1 / 1',
+                  borderRadius: 18,
+                  objectFit: 'cover',
+                }}
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <div style={{ color: '#71717a', fontSize: '0.875rem' }}>Пока пусто</div>
+            )}
+            <div className="draw-viewer-author">{getAuthorName(viewingDrawing.author_id)}</div>
+          </div>
+        </Portal>
       )}
     </div>
   );

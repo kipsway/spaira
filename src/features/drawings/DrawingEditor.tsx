@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Portal } from '@/components/Portal';
 import {
   Brush,
   Circle,
@@ -440,7 +441,8 @@ export function DrawingEditor({
   };
 
   return (
-    <div className="draw-editor">
+    <Portal>
+      <div className="draw-editor">
       <div className="draw-editor-top">
         <button type="button" className="draw-editor-icon-btn" onClick={onClose} aria-label="Закрыть">
           <X size={18} />
@@ -612,5 +614,6 @@ export function DrawingEditor({
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

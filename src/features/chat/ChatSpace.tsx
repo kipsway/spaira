@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowUp, Copy, Plus, Reply, Settings, Sparkles, Trash2, X } from 'lucide-react';
+import { Portal } from '@/components/Portal';
 import { askSpairaCore } from '@/core/spairaCore';
 import { ChatGameCapsule, GameSessionModal } from '@/features/chat/GameSessionModal';
 import { SquarePhotoEditor } from '@/features/chat/SquarePhotoEditor';
@@ -585,41 +586,43 @@ export function ChatSpace() {
       )}
 
       {lightboxUrl && (
-        <div
-          className="chat-lightbox"
-          onClick={() => {
-            setLightboxUrl(null);
-            setLightboxZoom(1);
-          }}
-        >
-          <button
-            type="button"
-            className="chat-lightbox-close"
+        <Portal>
+          <div
+            className="chat-lightbox"
             onClick={() => {
               setLightboxUrl(null);
               setLightboxZoom(1);
             }}
-            aria-label="Закрыть фото"
           >
-            <X size={20} />
-          </button>
-          <img
-            src={lightboxUrl}
-            alt="Полноэкранное фото"
-            style={{
-              maxWidth: '100%',
-              maxHeight: '88dvh',
-              borderRadius: 16,
-              transform: `scale(${lightboxZoom})`,
-              transition: 'transform 180ms ease',
-              cursor: lightboxZoom > 1 ? 'zoom-out' : 'zoom-in',
-            }}
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightboxZoom((z) => (z === 1 ? 2 : 1));
-            }}
-          />
-        </div>
+            <button
+              type="button"
+              className="chat-lightbox-close"
+              onClick={() => {
+                setLightboxUrl(null);
+                setLightboxZoom(1);
+              }}
+              aria-label="Закрыть фото"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src={lightboxUrl}
+              alt="Полноэкранное фото"
+              style={{
+                maxWidth: '100%',
+                maxHeight: '88dvh',
+                borderRadius: 16,
+                transform: `scale(${lightboxZoom})`,
+                transition: 'transform 180ms ease',
+                cursor: lightboxZoom > 1 ? 'zoom-out' : 'zoom-in',
+              }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxZoom((z) => (z === 1 ? 2 : 1));
+              }}
+            />
+          </div>
+        </Portal>
       )}
 
       {gameModalOpen && activeSession && currentSpace && myMember && (

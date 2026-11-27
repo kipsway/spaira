@@ -11,6 +11,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { Portal } from '@/components/Portal';
 import { askSpairaCore } from '@/core/spairaCore';
 import { AnimationRunner } from '@/features/arcade/AnimationRunner';
 import { SandboxRunner } from '@/features/arcade/SandboxRunner';
@@ -183,7 +184,8 @@ export function ArcadeSpace() {
       </div>
 
       {activeGame && (
-        <div className="arcade-fullscreen">
+        <Portal>
+          <div className="arcade-fullscreen">
           <div className="arcade-fs-top">
             <button
               type="button"
@@ -260,10 +262,12 @@ export function ArcadeSpace() {
             )}
           </div>
         </div>
+        </Portal>
       )}
 
       {activeAnimation && (
-        <div className="arcade-fullscreen">
+        <Portal>
+          <div className="arcade-fullscreen">
           <div className="arcade-fs-top">
             <button
               type="button"
@@ -334,10 +338,12 @@ export function ArcadeSpace() {
             <AnimationRunner animation={activeAnimation} paused={paused} runKey={runKey} />
           </div>
         </div>
+        </Portal>
       )}
 
       {createOpen && (
-        <div className="arcade-create-modal" onClick={() => setCreateOpen(false)}>
+        <Portal>
+          <div className="arcade-create-modal" onClick={() => setCreateOpen(false)}>
           <form
             className="arcade-create-card"
             onSubmit={handleCreateViaAi}
@@ -371,6 +377,7 @@ export function ArcadeSpace() {
             </button>
           </form>
         </div>
+        </Portal>
       )}
     </div>
   );

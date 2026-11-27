@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Copy, RefreshCw, Trash2, UserMinus, X } from 'lucide-react';
+import { Portal } from '@/components/Portal';
 import { AiProviderSettings } from '@/features/ai/AiProviderSettings';
 import { USER_COLORS, signOutUser } from '@/services/authService';
 import {
@@ -125,7 +126,8 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
   };
 
   return (
-    <div className="settings-overlay" onClick={onClose}>
+    <Portal>
+      <div className="settings-overlay" onClick={onClose}>
       <div className="settings-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="settings-header">
           <span style={{ fontWeight: 600, fontSize: '1rem' }}>Настройки · {currentSpace.title}</span>
@@ -278,5 +280,6 @@ export function SettingsSheet({ onClose }: SettingsSheetProps) {
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

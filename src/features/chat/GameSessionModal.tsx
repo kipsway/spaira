@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight, Shield, Skull, X } from 'lucide-react';
+import { Portal } from '@/components/Portal';
 import {
   advanceGamePhase,
   endGameSession,
@@ -135,7 +136,8 @@ export function GameSessionModal({
     ?.lastCheckResult;
 
   return (
-    <div className="game-modal-overlay" onClick={onClose}>
+    <Portal>
+      <div className="game-modal-overlay" onClick={onClose}>
       <div className="game-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="game-modal-head">
           <span style={{ fontWeight: 600, fontSize: '1rem' }}>
@@ -216,5 +218,6 @@ export function GameSessionModal({
         )}
       </div>
     </div>
+    </Portal>
   );
 }
