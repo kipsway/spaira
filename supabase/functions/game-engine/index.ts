@@ -38,23 +38,26 @@ Deno.serve(async (req) => {
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
 
     const authHeader = req.headers.get('Authorization') || '';
+    const jwt = authHeader.replace(/^Bearer\s+/i, '').trim();
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
     const {
       data: { user },
       error: authErr,
-    } = await userClient.auth.getUser();
+    } = jwt ? await userClient.auth.getUser(jwt) : await userClient.auth.getUser();
 
     if (authErr || !user) {
       return jsonResponse({ error: 'Требуется авторизация' }, 401);
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const body = await req.json();
     const { action, spaceId, sessionId } = body;
 
-    const { data: me } = await admin
+    const { data: me } = await userClient
       .from('members')
       .select('id, role, nickname')
       .eq('space_id', spaceId)

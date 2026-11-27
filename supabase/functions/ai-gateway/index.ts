@@ -197,7 +197,9 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Требуется авторизация' }, 401);
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
     const body = await req.json();
     const { action, spaceId } = body;
 
@@ -205,13 +207,17 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'spaceId обязателен' }, 400);
     }
 
-    // Verify user is a member of this space
-    const { data: member } = await admin
+    // Verify user is a member of this space using userClient (guaranteed by RLS)
+    const { data: member, error: memErr } = await userClient
       .from('members')
       .select('id, role, nickname')
       .eq('space_id', spaceId)
       .eq('user_id', user.id)
       .maybeSingle();
+
+    if (memErr) {
+      return jsonResponse({ error: `Ошибка проверки доступа: ${memErr.message}` }, 500);
+    }
 
     if (!member) {
       return jsonResponse({ error: 'Нет доступа к комнате' }, 403);
